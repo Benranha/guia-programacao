@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Clock, CheckCircle2, XCircle, ArrowRight, RotateCcw, ChevronRight, ChevronLeft,
   Menu, X, Lock, Sun, Moon, Trophy, Flame, BookOpen, Copy,
@@ -92,87 +92,88 @@ function Note({ e, t, bg, tc }) {
 
 function Code({ lang, code, mob }) {
   const [copied, setCopied] = useState(false);
+  const timer = useRef(null);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error('Falha ao copiar: ', err);
+      console.error("Falha ao copiar:", err);
     }
   };
 
   return (
-    <div
-      style={{
-        background: T.codeBg,
-        borderRadius: 12,
-        padding: mob ? "0.85rem 0.95rem" : "1.1rem 1.35rem",
-        margin: "1rem 0",
-        overflowX: mob ? "hidden" : "auto",
-        WebkitOverflowScrolling: "touch",
-        border: `1px solid ${T.codeBorder}`,
-        position: "relative",
-      }}
-    >
-      {lang && (
-        <div
+    <div style={{ position: "relative", margin: "1rem 0" }}>
+      <div
+        style={{
+          background: T.codeBg,
+          borderRadius: 12,
+          padding: mob ? "0.85rem 0.95rem" : "1.1rem 1.35rem",
+          overflowX: mob ? "hidden" : "auto",
+          WebkitOverflowScrolling: "touch",
+          border: `1px solid ${T.codeBorder}`,
+        }}
+      >
+        {lang && (
+          <div
+            style={{
+              fontSize: 10,
+              color: "rgba(236,234,226,0.55)",
+              fontFamily: mono,
+              marginBottom: 8,
+              textTransform: "uppercase",
+              letterSpacing: "0.14em",
+              fontWeight: 600,
+            }}
+          >
+            {lang}
+          </div>
+        )}
+        <pre
           style={{
-            fontSize: 10,
-            color: "rgba(236,234,226,0.55)",
+            margin: 0,
             fontFamily: mono,
-            marginBottom: 8,
-            textTransform: "uppercase",
-            letterSpacing: "0.14em",
-            fontWeight: 600,
+            fontSize: mob ? 12 : 13.5,
+            lineHeight: 1.7,
+            color: T.codeText,
+            whiteSpace: mob ? "pre-wrap" : "pre",
+            wordBreak: mob ? "break-word" : "normal",
+            overflowWrap: mob ? "anywhere" : "normal",
           }}
         >
-          {lang}
-        </div>
-      )}
+          {code}
+        </pre>
+      </div>
       <button
+        type="button"
         onClick={handleCopy}
+        aria-label={copied ? "Copiado" : "Copiar código"}
         style={{
           position: "absolute",
-          top: mob ? 8 : 12,
-          right: mob ? 8 : 12,
-          width: 28,
-          height: 28,
-          borderRadius: 6,
-          border: `1px solid ${T.border}`,
-          background: T.surface,
+          top: 6,
+          right: 6,
           display: "flex",
           alignItems: "center",
-          justifyContent: "center",
+          gap: 4,
+          padding: "3px 8px",
+          borderRadius: 6,
+          border: "1px solid rgba(236,234,226,0.25)",
+          background: "rgba(236,234,226,0.08)",
+          color: copied ? T.success : "rgba(236,234,226,0.75)",
+          fontSize: 11,
+          fontFamily: mono,
           cursor: "pointer",
           transition: "all 120ms ease",
-          color: copied ? T.success : T.textMuted,
-          zIndex: 1,
         }}
-        aria-label={copied ? "Copiado" : "Copiar código"}
       >
-        {copied ? (
-          <CheckCircle2 size={16} />
-        ) : (
-          <Copy size={16} />
-        )}
+        {copied ? <CheckCircle2 size={12} /> : <Copy size={12} />}
+        {copied ? "Copiado" : "Copiar"}
       </button>
-      <pre
-        style={{
-          margin: 0,
-          fontFamily: mono,
-          fontSize: mob ? 12 : 13.5,
-          lineHeight: 1.7,
-          color: T.codeText,
-          whiteSpace: mob ? "pre-wrap" : "pre",
-          wordBreak: mob ? "break-word" : "normal",
-          overflowWrap: mob ? "anywhere" : "normal",
-          paddingTop: lang ? 24 : 0,
-        }}
-      >
-        {code}
-      </pre>
     </div>
   );
 }
