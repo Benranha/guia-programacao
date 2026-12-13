@@ -598,6 +598,13 @@ function ModuleView({ mod, onComplete, onNext, isCompleted, mob }) {
   const [os, setOs] = useState("windows");
   const pillars = mod.pillars || PILLARS;
 
+  useEffect(() => {
+    document.title = `${mod.t1} ${mod.t2} | Guia de Programação`;
+    return () => {
+      document.title = "Guia de Programação";
+    };
+  }, [mod.t1, mod.t2]);
+
   return (
     <div style={{ background: T.bg, padding: mob ? "1.25rem 0.875rem 2rem" : "2.25rem 1.5rem 3rem" }}>
       <div style={{ maxWidth: 760, margin: "0 auto" }}>
