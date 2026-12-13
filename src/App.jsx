@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Clock, CheckCircle2, XCircle, ArrowRight, RotateCcw, ChevronRight, ChevronLeft,
-  Menu, X, Lock, Sun, Moon, Trophy, Flame, BookOpen,
+  Menu, X, Lock, Sun, Moon, Trophy, Flame, BookOpen, Copy,
 } from "lucide-react";
 import { useProgress } from "./contexts/useProgress.js";
 import { useAuth } from "./contexts/useAuth.js";
@@ -91,6 +91,18 @@ function Note({ e, t, bg, tc }) {
 }
 
 function Code({ lang, code, mob }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Falha ao copiar: ', err);
+    }
+  };
+
   return (
     <div
       style={{
@@ -101,6 +113,7 @@ function Code({ lang, code, mob }) {
         overflowX: mob ? "hidden" : "auto",
         WebkitOverflowScrolling: "touch",
         border: `1px solid ${T.codeBorder}`,
+        position: "relative",
       }}
     >
       {lang && (
@@ -118,6 +131,33 @@ function Code({ lang, code, mob }) {
           {lang}
         </div>
       )}
+      <button
+        onClick={handleCopy}
+        style={{
+          position: "absolute",
+          top: mob ? 8 : 12,
+          right: mob ? 8 : 12,
+          width: 28,
+          height: 28,
+          borderRadius: 6,
+          border: `1px solid ${T.border}`,
+          background: T.surface,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          cursor: "pointer",
+          transition: "all 120ms ease",
+          color: copied ? T.success : T.textMuted,
+          zIndex: 1,
+        }}
+        aria-label={copied ? "Copiado" : "Copiar código"}
+      >
+        {copied ? (
+          <CheckCircle2 size={16} />
+        ) : (
+          <Copy size={16} />
+        )}
+      </button>
       <pre
         style={{
           margin: 0,
@@ -128,6 +168,7 @@ function Code({ lang, code, mob }) {
           whiteSpace: mob ? "pre-wrap" : "pre",
           wordBreak: mob ? "break-word" : "normal",
           overflowWrap: mob ? "anywhere" : "normal",
+          paddingTop: lang ? 24 : 0,
         }}
       >
         {code}
