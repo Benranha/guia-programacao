@@ -16,7 +16,7 @@ export default function UserMenu({ onLoginClick }) {
   if (!user) {
     return (
       <div style={{ padding: "0.875rem 1.125rem", borderTop: `1px solid ${T.border}` }}>
-        <button onClick={onLoginClick} className="gp-btn gp-btn-primary" style={{ width: "100%", fontSize: 13 }}>
+        <button onClick={onLoginClick} className="gp-btn gp-btn-primary" style={{ width: "100%", fontSize: 13 }} aria-label="Entrar / Criar conta">
           <LogIn size={14} /> Entrar / Criar conta
         </button>
       </div>
@@ -71,7 +71,7 @@ export default function UserMenu({ onLoginClick }) {
           </div>
         </div>
       </div>
-      <button onClick={signOut} className="gp-btn gp-btn-ghost" style={{ fontSize: 12, padding: "7px 10px" }}>
+      <button onClick={signOut} className="gp-btn gp-btn-ghost" style={{ fontSize: 12, padding: "7px 10px" }} aria-label="Sair">
         <LogOut size={12} /> Sair
       </button>
     </div>
