@@ -262,14 +262,14 @@ export default function AuthPage({ onBack }) {
             {mode === "forgot" ? (
               <>
                 Lembrou a senha?{" "}
-                <button onClick={() => goToMode("login")} className="gp-link" style={{ fontSize: 13 }} aria-label="Entrar">
+                <button onClick={() => goToMode("login")} className="gp-link" style={{ fontSize: 13 }}>
                   Entrar
                 </button>
               </>
             ) : (
               <>
                 {mode === "login" ? "Ainda não tem conta?" : "Já tem conta?"}{" "}
-                <button onClick={switchMode} className="gp-link" style={{ fontSize: 13 }} aria-label="Criar conta">
+                <button onClick={switchMode} className="gp-link" style={{ fontSize: 13 }}>
                   {mode === "login" ? "Criar conta" : "Entrar"}
                 </button>
                 {mode === "login" && (
@@ -279,7 +279,6 @@ export default function AuthPage({ onBack }) {
                       onClick={() => goToMode("forgot")}
                       className="gp-link"
                       style={{ fontSize: 13 }}
-                      aria-label="Esqueceu a senha?"
                     >
                       Esqueceu a senha?
                     </button>

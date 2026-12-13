@@ -399,7 +399,6 @@ function Quiz({ qs, ac, onComplete, isCompleted, mob }) {
                     fontFamily: sans,
                     transition: "background 120ms ease, border-color 120ms ease, transform 120ms ease",
                   }}
-                  aria-label={opt}
                 >
                   <span
                     style={{
@@ -448,7 +447,6 @@ function Quiz({ qs, ac, onComplete, isCompleted, mob }) {
           onClick={() => { if (!ok) return; setSub(true); onComplete(); }}
           disabled={!ok}
           style={{ width: "100%", padding: "14px", fontSize: 15, fontWeight: 600, marginTop: 4 }}
-          aria-label={ok ? "Ver resultado" : `Responda todas (${Object.keys(ans).length}/${qs.length})`}
         >
           {ok ? <>Ver resultado <ArrowRight size={16} /></> : `Responda todas (${Object.keys(ans).length}/${qs.length})`}
         </button>
@@ -472,7 +470,6 @@ function Quiz({ qs, ac, onComplete, isCompleted, mob }) {
             className="gp-btn gp-btn-ghost"
             onClick={() => { setAns({}); setSub(false); }}
             style={{ padding: "9px 18px", fontSize: 13 }}
-            aria-label="Refazer"
           >
             <RotateCcw size={13} /> Refazer
           </button>
@@ -1064,7 +1061,7 @@ export default function App() {
             flexWrap: "wrap",
           }}
         >
-          <button onClick={goPrev} disabled={!hasPrev} className="gp-btn gp-btn-ghost" style={{ fontSize: 13 }} aria-label="Módulo anterior">
+          <button onClick={goPrev} disabled={!hasPrev} className="gp-btn gp-btn-ghost" style={{ fontSize: 13 }}>
             <ChevronLeft size={14} />
             <span>{hasPrev ? MODS[activeIdx - 1].badge : "Início"}</span>
           </button>
@@ -1097,7 +1094,6 @@ export default function App() {
             disabled={!hasNext}
             className={hasNext ? "gp-btn gp-btn-primary" : "gp-btn gp-btn-ghost"}
             style={{ fontSize: 13 }}
-            aria-label="Próximo módulo"
           >
             <span>{hasNext ? MODS[activeIdx + 1].badge : "Guia concluído!"}</span>
             <ChevronRight size={14} />

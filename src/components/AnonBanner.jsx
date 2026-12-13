@@ -32,7 +32,6 @@ export default function AnonBanner({ onLoginClick }) {
         onClick={onLoginClick}
         className="gp-btn gp-btn-primary"
         style={{ padding: "6px 14px", fontSize: 12 }}
-        aria-label="Entrar"
       >
         Entrar
       </button>
