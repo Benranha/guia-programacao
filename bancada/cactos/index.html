@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espinho Verde: cactos e suculentas em Manaus</title>
+  <meta name="description" content="Loja de cactos e suculentas de Manaus. Veja as mudas à venda, os cuidados básicos e peça pelo WhatsApp.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --verde: #2f6b45;
+      --verde-escuro: #1f4a30;
+      --argila: #c2683d;
+      --fundo: #f4f1e8;
+      --superficie: #fbf9f3;
+      --texto: #26301f;
+      --texto-suave: #5b6552;
+      --linha: #b9c0a8;
+      --claro-sobre-escuro: #dfe6d2;
+      --fonte-titulo: 'Fraunces', Georgia, serif;
+      --fonte-texto: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --espaco: 16px;
+      --espaco-grande: 72px;
+      --raio: 32px;
+      --sombra: 0 10px 24px rgba(47, 107, 69, 0.28);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+
+    body {
+      font-family: var(--fonte-texto);
+      font-size: 17px;
+      line-height: 1.65;
+      background: var(--fundo);
+      color: var(--texto);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--verde-escuro);
+    }
+
+    h1 { font-size: clamp(2.4rem, 8vw, 4.4rem); margin-bottom: 20px; }
+    h2 { font-size: clamp(1.8rem, 5vw, 2.7rem); margin-bottom: 12px; }
+    h3 { font-size: clamp(1.25rem, 3vw, 1.5rem); font-weight: 500; font-style: italic; margin-bottom: 8px; }
+
+    a:focus-visible {
+      outline: 3px solid var(--argila);
+      outline-offset: 3px;
+    }
+
+    /* topo em cápsula */
+    .topo {
+      position: fixed;
+      top: calc(8px + env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 4px 8px 4px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      background: rgba(251, 249, 243, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--linha);
+      border-radius: 999px;
+      z-index: 100;
+      animation: entrar 0.7s ease both;
+    }
+
+    .logo {
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--verde-escuro);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav { display: flex; }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 8px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--verde);
+      text-decoration: none;
+      border-radius: 999px;
+      transition: color 0.2s, background-color 0.2s;
+    }
+
+    .nav a:hover { color: var(--argila); background: rgba(194, 104, 61, 0.1); }
+
+    /* fundo com manchas */
+    .mancha {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .mancha-verde { width: 340px; height: 340px; background: #9cc08a; opacity: 0.45; top: -60px; right: -120px; }
+    .mancha-argila { width: 280px; height: 280px; background: #e3a77f; opacity: 0.35; bottom: -40px; left: -100px; }
+
+    /* abertura */
+    .abertura {
+      position: relative;
+      overflow: hidden;
+      padding: 128px 20px var(--espaco-grande);
+    }
+
+    .abertura-conteudo {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .abertura-texto { animation: entrar 0.8s 0.15s ease both; }
+    .abertura-arte { animation: entrar 0.8s 0.3s ease both; }
+
+    .abertura p.apoio {
+      max-width: 34em;
+      color: var(--texto-suave);
+      margin-bottom: 28px;
+    }
+
+    .botao {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0 32px;
+      background: var(--verde);
+      color: var(--superficie);
+      font-weight: 600;
+      font-size: 17px;
+      text-decoration: none;
+      border-radius: 999px;
+      box-shadow: var(--sombra);
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .botao:hover { background: var(--verde-escuro); transform: translateY(-2px); }
+    .botao:focus-visible { outline: 3px solid var(--argila); outline-offset: 4px; }
+
+    .arte-painel {
+      background: var(--verde);
+      border-radius: 140px 140px var(--raio) var(--raio);
+      padding: 36px 24px 0;
+      max-width: 340px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .arte-painel svg { display: block; width: 100%; height: auto; }
+
+    /* seções */
+    .secao {
+      position: relative;
+      overflow: hidden;
+      padding: var(--espaco-grande) 20px;
+    }
+
+    .secao-conteudo { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; }
+
+    .secao h2::after {
+      content: '';
+      display: block;
+      width: 56px;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--argila);
+      margin-top: 12px;
+    }
+
+    .secao .intro { color: var(--texto-suave); max-width: 36em; margin: 16px 0 36px; }
+
+    .grade { display: grid; gap: 20px; }
+
+    .cartao {
+      background: var(--superficie);
+      border-radius: var(--raio);
+      padding: 28px 26px;
+      box-shadow: 0 2px 0 rgba(47, 107, 69, 0.08);
+    }
+
+    .cartao .divisoria {
+      border: 0;
+      border-top: 1px dashed var(--linha);
+      margin: 14px 0;
+    }
+
+    .cartao p { color: var(--texto-suave); }
+
+    .preco {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--argila);
+    }
+
+    /* cuidados em fundo escuro */
+    .secao-escura { background: var(--verde-escuro); color: var(--claro-sobre-escuro); }
+    .secao-escura h2 { color: var(--superficie); }
+    .secao-escura .intro { color: var(--claro-sobre-escuro); }
+    .secao-escura .cartao { background: rgba(251, 249, 243, 0.08); box-shadow: none; border-radius: var(--raio) 12px var(--raio) 12px; }
+    .secao-escura .cartao h3 { color: var(--superficie); }
+    .secao-escura .cartao p { color: var(--claro-sobre-escuro); }
+    .secao-escura .divisoria { border-top-color: rgba(223, 230, 210, 0.4); }
+    .secao-escura .mancha-verde { background: #4f8f62; opacity: 0.4; }
+
+    /* contato */
+    .contato-painel {
+      background: var(--superficie);
+      border-radius: 56px;
+      padding: 40px 28px;
+      display: grid;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .contato-painel p { color: var(--texto-suave); }
+    .contato-painel .aviso { font-size: 15px; margin-top: 12px; }
+
+    .rodape {
+      padding: 32px 20px calc(32px + env(safe-area-inset-bottom));
+      text-align: center;
+      font-size: 15px;
+      color: var(--texto-suave);
+    }
+
+    @keyframes entrar {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (min-width: 560px) {
+      .topo { padding-left: 24px; }
+      .nav a { padding: 0 16px; font-size: 16px; }
+      .logo { font-size: 1.25rem; }
+    }
+
+    @media (min-width: 720px) {
+      .grade-mudas { grid-template-columns: repeat(2, 1fr); }
+      .grade-cuidados { grid-template-columns: repeat(3, 1fr); }
+      .contato-painel { grid-template-columns: 1.4fr 1fr; padding: 48px; }
+    }
+
+    @media (min-width: 900px) {
+      .abertura-conteudo { grid-template-columns: 1.3fr 1fr; }
+      .abertura { padding-top: 160px; }
+      .grade-mudas .cartao:nth-child(even) { transform: translateY(24px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <a class="logo" href="#inicio">Espinho Verde</a>
+    <nav class="nav" aria-label="Seções da página">
+      <a href="#mudas">Mudas</a>
+      <a href="#cuidados">Cuidados</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </header>
+
+  <main id="inicio">
+    <section class="abertura">
+      <div class="mancha mancha-verde"></div>
+      <div class="mancha mancha-argila"></div>
+      <div class="abertura-conteudo">
+        <div class="abertura-texto">
+          <h1>Cactos e suculentas para quem mora em Manaus</h1>
+          <p class="apoio">Mudas de cacto e suculenta para janela, varanda ou mesa de trabalho, com instruções de cuidado para o calor úmido daqui.</p>
+          <a class="botao" href="#mudas">Ver as mudas</a>
+        </div>
+        <div class="abertura-arte" aria-hidden="true">
+          <div class="arte-painel">
+            <svg viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg">
+              <path d="M96 220V92a24 24 0 0 1 48 0v128z" fill="#9cc08a"/>
+              <path d="M96 150h-26a14 14 0 0 1-14-14V110a12 12 0 0 1 24 0v14h16z" fill="#9cc08a"/>
+              <path d="M144 130h24a14 14 0 0 0 14-14V90a12 12 0 0 0-24 0v14h-14z" fill="#9cc08a"/>
+              <path d="M120 80v140M108 110v110M132 110v110" stroke="#2f6b45" stroke-width="2" opacity="0.45"/>
+              <path d="M0 200h240v20H0z" fill="#c2683d"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mudas" class="secao">
+      <div class="mancha mancha-argila"></div>
+      <div class="secao-conteudo">
+        <h2>Mudas à venda</h2>
+        <p class="intro">Quatro espécies que costumam dar certo em casa. Os preços e o estoque do dia a loja confirma pelo WhatsApp.</p>
+        <div class="grade grade-mudas">
+          <article class="cartao">
+            <h3>Echinocactus grusonii</h3>
+            <hr class="divisoria">
+            <p>Cacto em forma de barril, com espinhos dourados. Pede janela ensolarada.</p>
+            <hr class="divisoria">
+            <span class="preco">Preço [CONFIRMAR]</span>
+          </article>
+          <article class="cartao">
+            <h3>Crassula ovata</h3>
+            <hr class="divisoria">
+            <p>Suculenta de folhas grossas e verdes, resistente e boa para quem está começando.</p>
+            <hr class="divisoria">
+            <span class="preco">Preço [CONFIRMAR]</span>
+          </article>
+          <article class="cartao">
+            <h3>Opuntia microdasys</h3>
+            <hr class="divisoria">
+            <p>Palma de gomos achatados. Não tem espinhos grandes, mas solta glóquidas, pelinhos que irritam a pele: pegue com luva.</p>
+            <hr class="divisoria">
+            <span class="preco">Preço [CONFIRMAR]</span>
+          </article>
+          <article class="cartao">
+            <h3>Aloe vera</h3>
+            <hr class="divisoria">
+            <p>Folhas carnudas e alongadas, que crescem em roseta. Aceita sol forte e vaso grande.</p>
+            <hr class="divisoria">
+            <span class="preco">Preço [CONFIRMAR]</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="cuidados" class="secao secao-escura">
+      <div class="mancha mancha-verde"></div>
+      <div class="secao-conteudo">
+        <h2>Cuidados no dia a dia</h2>
+        <p class="intro">Três hábitos que evitam a maior parte das perdas.</p>
+        <div class="grade grade-cuidados">
+          <article class="cartao">
+            <h3>Luz</h3>
+            <hr class="divisoria">
+            <p>Sol direto por algumas horas por dia. Sombra total faz a planta esticar e enfraquecer.</p>
+          </article>
+          <article class="cartao">
+            <h3>Rega</h3>
+            <hr class="divisoria">
+            <p>Regue só quando a terra estiver seca. Em Manaus a umidade é alta, então encharcar é o erro mais comum.</p>
+          </article>
+          <article class="cartao">
+            <h3>Vaso e terra</h3>
+            <hr class="divisoria">
+            <p>Vaso com furo no fundo e terra que escoa bem, misturada com areia grossa. Água parada apodrece a raiz.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contato" class="secao">
+      <div class="mancha mancha-argila"></div>
+      <div class="secao-conteudo">
+        <div class="contato-painel">
+          <div>
+            <h2>Peça sua muda pelo WhatsApp</h2>
+            <p>Mande o nome da planta que você quer. A loja responde com preço, disponibilidade e como combinar a retirada ou a entrega em Manaus.</p>
+            <p class="aviso">Número da loja: [CONFIRMAR]. Até lá, o botão abre o WhatsApp para você escolher o contato.</p>
+          </div>
+          <a class="botao" href="https://wa.me/?text=Ol%C3%A1%2C%20vi%20o%20site%20da%20Espinho%20Verde%20e%20quero%20saber%20das%20mudas." target="_blank" rel="noopener">Chamar no WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Espinho Verde, loja de cactos e suculentas em Manaus, AM.</p>
+  </footer>
+</body>
+</html>
