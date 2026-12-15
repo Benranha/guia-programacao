@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculadora de Entulho - Guia de Programação</title>
-  <meta name="description" content="Estime o volume de entulho e o tamanho da caçamba necessária para reformas e demolições.">
+  <title>Calculadora de entulho para obra</title>
+  <meta name="description" content="Calcule o volume de entulho e o tamanho da caçamba para reforma, demolição ou limpeza de terreno.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -135,7 +135,6 @@
 
     .abertura-texto { animation: entrar 0.8s 0.15s ease both; }
 
-    .escondido { display: none; }
 
     .abertura p.apoio {
       max-width: 34em;
@@ -190,6 +189,7 @@
     }
 
     .form-group {
+      margin-top: 28px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -267,6 +267,7 @@
     }
 
     .resultado h3 {
+      font-style: normal;
       margin-bottom: 12px;
       color: var(--verde-escuro);
     }
@@ -280,6 +281,14 @@
       font-size: 24px;
       font-weight: 600;
       color: var(--argila);
+    }
+
+    .resultado .aviso { margin-bottom: 0; }
+    .resultado:not(.vazio) .aviso { display: none; }
+    .resultado.vazio .conta { display: none; }
+
+    @media (min-width: 900px) {
+      .resultado { position: sticky; top: 100px; margin-top: 0; }
     }
 
     .erro {
@@ -325,7 +334,7 @@
 </head>
 <body>
   <header class="topo">
-    <a class="logo" href="#inicio">Guia de Programação</a>
+    <a class="logo" href="#inicio">Entulho na medida</a>
     <nav class="nav" aria-label="Seções da página">
       <a href="#inicio">Início</a>
       <a href="#calculadora">Calculadora</a>
@@ -338,7 +347,7 @@
       <div class="mancha mancha-argila"></div>
       <div class="abertura-conteudo">
         <div class="abertura-texto">
-          <h1>Calculadora de Entulho para Obra</h1>
+          <h1>Calculadora de entulho para obra</h1>
           <p class="apoio">Estime o volume de entulho e o tamanho da caçamba ideal para reformas de banheiro, cozinha, demolição de parede ou limpeza de terreno.</p>
           <a class="botao" href="#calculadora">Calcular</a>
         </div>
@@ -370,19 +379,22 @@
 
           <div class="form-group">
             <label for="area">Área da obra (m²)</label>
-            <input type="number" id="area" min="1" max="500" placeholder="Ex: 15" aria-label="Área da obra em metros quadrados">
+            <input type="number" id="area" min="1" max="500" placeholder="Por exemplo, 15" inputmode="decimal">
             <div class="erro" id="erro-area" role="alert"></div>
           </div>
         </div>
 
         <div>
-          <div class="resultado escondido" id="resultado">
+          <div class="resultado vazio" id="resultado" aria-live="polite">
+            <p class="aviso">Escolha um serviço e informe a área. O volume e a caçamba aparecem aqui, com a conta explicada.</p>
+            <div class="conta">
             <h3>Resultado</h3>
             <p>Volume estimado de entulho:</p>
             <p class="valor" id="volume"></p>
             <p>Tamanho da caçamba recomendada:</p>
             <p class="valor" id="cacamba"></p>
             <p id="explicacao"></p>
+            </div>
           </div>
         </div>
       </div>
@@ -390,7 +402,7 @@
   </main>
 
   <footer class="rodape">
-    <p>Guia de Programação · Calculadora de Entulho</p>
+    <p>Entulho na medida · estimativa para planejar a caçamba, não substitui a visita técnica</p>
   </footer>
 
   <script>
@@ -429,9 +441,9 @@
       areaInput.addEventListener('input', () => {
         const valor = parseFloat(areaInput.value);
         if (areaInput.value === '' || isNaN(valor) || valor < 1 || valor > 500) {
-          erroArea.textContent = areaInput.value === '' ? 'Informe a área da obra' : 'Área deve estar entre 1 e 500 m²';
+          erroArea.textContent = areaInput.value === '' ? 'Informe a área da obra' : 'A área deve estar entre 1 e 500 m²';
           areaInput.setAttribute('aria-invalid', 'true');
-          resultado.classList.add('escondido');
+          resultado.classList.add('vazio');
         } else {
           erroArea.textContent = '';
           areaInput.setAttribute('aria-invalid', 'false');
@@ -443,7 +455,7 @@
       function calcular() {
         const area = parseFloat(areaInput.value);
         if (!servicoSelecionado || isNaN(area) || area < 1 || area > 500) {
-          resultado.classList.add('escondido');
+          resultado.classList.add('vazio');
           return;
         }
 
@@ -458,12 +470,15 @@
 
         const volume = area * servico.porMetro;
         const cacamba = volume <= 3 ? 3 : volume <= 5 ? 5 : 7;
+        const quantidade = Math.ceil(volume / 7);
         const explicacao = `Para ${servico.descricao}, estima-se ${servico.porMetro.toString().replace('.', ',')} m³ por m² de área. Com ${area} m², o volume total é ${volume.toFixed(1).replace('.', ',')} m³. A caçamba de ${cacamba} m³ é a menor que comporta esse volume.`;
 
         volumeEl.textContent = `${volume.toFixed(1).replace('.', ',')} m³`;
-        cacambaEl.textContent = `${cacamba} m³`;
-        explicacaoEl.textContent = explicacao;
-        resultado.classList.remove('escondido');
+        cacambaEl.textContent = quantidade > 1 ? `${quantidade} caçambas de 7 m³` : `${cacamba} m³`;
+        explicacaoEl.textContent = quantidade > 1
+          ? `Para ${servico.descricao}, estima-se ${servico.porMetro.toString().replace('.', ',')} m³ por m² de área. Com ${area} m², o volume total é ${volume.toFixed(1).replace('.', ',')} m³. Como passa de 7 m³, a maior caçamba, são necessárias ${quantidade} caçambas de 7 m³.`
+          : explicacao;
+        resultado.classList.remove('vazio');
       }
     });
   </script>
