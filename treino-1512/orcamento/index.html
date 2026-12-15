@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedido de orçamento: marcenaria de móveis planejados</title>
+  <meta name="description" content="Peça orçamento de móveis planejados em três passos: escolha o ambiente, informe as medidas e seus dados. No fim, o resumo vai direto para o WhatsApp da marcenaria.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --madeira: #8a5a33;
+      --madeira-escuro: #5f3c1f;
+      --cobre: #c07b3e;
+      --fundo: #f6f1e7;
+      --superficie: #fdfaf3;
+      --texto: #2e2620;
+      --texto-suave: #6b5d50;
+      --linha: #cdbfa8;
+      --erro: #a83a2c;
+      --claro-sobre-escuro: #e8dcc8;
+      --fonte-titulo: 'Fraunces', Georgia, serif;
+      --fonte-texto: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --espaco: 16px;
+      --espaco-grande: 72px;
+      --raio: 32px;
+      --sombra: 0 10px 24px rgba(138, 90, 51, 0.28);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--fonte-texto);
+      font-size: 17px;
+      line-height: 1.65;
+      background: var(--fundo);
+      color: var(--texto);
+      overflow-x: clip;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--madeira-escuro);
+    }
+
+    h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); margin-bottom: 16px; }
+    h2 { font-size: clamp(1.5rem, 4.5vw, 2.1rem); margin-bottom: 8px; }
+    h3 { font-size: 1.15rem; font-weight: 500; font-style: italic; margin-bottom: 8px; }
+
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--cobre);
+      outline-offset: 3px;
+    }
+
+    /* topo em cápsula */
+    .topo {
+      position: fixed;
+      top: calc(8px + env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 4px 18px;
+      display: flex;
+      align-items: center;
+      background: rgba(253, 250, 243, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--linha);
+      border-radius: 999px;
+      z-index: 100;
+      animation: entrar 0.7s ease both;
+    }
+
+    .logo {
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--madeira-escuro);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* fundo com manchas */
+    .mancha {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .mancha-madeira { width: 340px; height: 340px; background: #d8b48a; opacity: 0.45; top: -60px; right: -120px; }
+    .mancha-cobre { width: 280px; height: 280px; background: #e6b283; opacity: 0.35; bottom: -40px; left: -100px; }
+
+    /* abertura */
+    .abertura {
+      position: relative;
+      overflow: hidden;
+      padding: 128px 20px 40px;
+    }
+
+    .abertura-conteudo {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .abertura-texto { animation: entrar 0.8s 0.15s ease both; }
+
+    .abertura p.apoio {
+      max-width: 34em;
+      color: var(--texto-suave);
+    }
+
+    /* barra de progresso */
+    .progresso {
+      max-width: 960px;
+      margin: 32px auto 0;
+      position: relative;
+      z-index: 1;
+      animation: entrar 0.8s 0.3s ease both;
+    }
+
+    .progresso-passos {
+      display: flex;
+      list-style: none;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .progresso-passos li {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--texto-suave);
+      min-height: 44px;
+    }
+
+    .progresso-passos .numero {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--superficie);
+      border: 1px solid var(--linha);
+      font-size: 14px;
+    }
+
+    .progresso-passos li.atual { color: var(--madeira-escuro); }
+    .progresso-passos li.atual .numero { background: var(--madeira); border-color: var(--madeira); color: var(--superficie); }
+    .progresso-passos li.feito .numero { background: var(--cobre); border-color: var(--cobre); color: var(--superficie); }
+
+    .progresso-passos .rotulo { display: none; }
+
+    .trilha {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--superficie);
+      border: 1px solid var(--linha);
+      overflow: hidden;
+    }
+
+    .trilha-preenchida {
+      height: 100%;
+      width: 33.33%;
+      border-radius: 999px;
+      background: var(--madeira);
+      transition: width 0.4s ease;
+    }
+
+    /* formulário */
+    .formacao {
+      position: relative;
+      overflow: hidden;
+      padding: 24px 20px var(--espaco-grande);
+    }
+
+    .formacao-conteudo {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .passo {
+      display: none;
+      background: var(--superficie);
+      border-radius: var(--raio);
+      padding: 32px 26px;
+      box-shadow: 0 2px 0 rgba(138, 90, 51, 0.08);
+    }
+
+    .passo.ativo { display: block; animation: entrar 0.5s ease both; }
+
+    .passo .intro { color: var(--texto-suave); max-width: 36em; margin-bottom: 28px; }
+
+    .passo h2::after {
+      content: '';
+      display: block;
+      width: 56px;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--cobre);
+      margin-top: 12px;
+    }
+
+    .campo { margin-bottom: 22px; }
+
+    .campo label, .campo .rotulo-campo {
+      display: block;
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 8px;
+      color: var(--madeira-escuro);
+    }
+
+    .campo .dica { display: block; font-size: 14px; font-weight: 400; color: var(--texto-suave); margin-top: 2px; }
+
+    .campo input[type="text"],
+    .campo input[type="tel"],
+    .campo input[type="email"],
+    .campo input[type="number"],
+    .campo select,
+    .campo textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      font-family: var(--fonte-texto);
+      font-size: 16px;
+      color: var(--texto);
+      background: var(--fundo);
+      border: 1px solid var(--linha);
+      border-radius: 14px;
+    }
+
+    .campo textarea { resize: vertical; min-height: 96px; }
+
+    .campo input[aria-invalid="true"],
+    .campo select[aria-invalid="true"],
+    .campo textarea[aria-invalid="true"] { border-color: var(--erro); }
+
+    .erro {
+      display: none;
+      font-size: 14px;
+      color: var(--erro);
+      margin-top: 6px;
+    }
+
+    .erro.mostrar { display: block; }
+
+    /* opções de ambiente */
+    .ambientes {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+    }
+
+    .opcao {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 56px;
+      padding: 12px 16px;
+      background: var(--fundo);
+      border: 1px solid var(--linha);
+      border-radius: 18px;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .opcao:hover { border-color: var(--madeira); }
+
+    .opcao input { position: absolute; opacity: 0; }
+
+    .opcao .marca {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      flex: none;
+      border-radius: 50%;
+      border: 2px solid var(--linha);
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .opcao .marca svg { display: none; }
+
+    .opcao:has(input:checked) {
+      border-color: var(--madeira);
+      background: rgba(138, 90, 51, 0.08);
+    }
+
+    .opcao:has(input:checked) .marca { background: var(--madeira); border-color: var(--madeira); }
+    .opcao:has(input:checked) .marca svg { display: block; }
+    .opcao:has(input:focus-visible) { outline: 3px solid var(--cobre); outline-offset: 3px; }
+
+    .grade-medidas { display: grid; gap: 0 16px; }
+
+    .botoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .botao {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 0 28px;
+      font-family: var(--fonte-texto);
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .botao-primario {
+      background: var(--madeira);
+      color: var(--superficie);
+      box-shadow: var(--sombra);
+    }
+
+    .botao-primario:hover { background: var(--madeira-escuro); transform: translateY(-2px); }
+
+    .botao-secundario {
+      background: transparent;
+      color: var(--madeira);
+      border: 1px solid var(--madeira);
+    }
+
+    .botao-secundario:hover { background: rgba(138, 90, 51, 0.08); }
+
+    /* resumo */
+    .resumo-lista { display: grid; gap: 0; }
+
+    .resumo-item {
+      display: grid;
+      gap: 2px;
+      padding: 14px 0;
+    }
+
+    .resumo-item + .resumo-item { border-top: 1px dashed var(--linha); }
+
+    .resumo-item .rotulo {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--texto-suave);
+    }
+
+    .resumo-item .valor { font-size: 17px; }
+    .resumo-item .valor.vazio { color: var(--texto-suave); font-style: italic; }
+
+    .aviso-envio {
+      margin-top: 20px;
+      padding: 16px 18px;
+      background: rgba(192, 123, 62, 0.12);
+      border-radius: 18px;
+      font-size: 15px;
+      color: var(--texto-suave);
+    }
+
+    .rodape {
+      padding: 32px 20px calc(32px + env(safe-area-inset-bottom));
+      text-align: center;
+      font-size: 15px;
+      color: var(--texto-suave);
+    }
+
+    @keyframes entrar {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (min-width: 560px) {
+      .logo { font-size: 1.25rem; }
+      .progresso-passos .rotulo { display: inline; }
+      .ambientes { grid-template-columns: repeat(2, 1fr); }
+      .grade-medidas { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 720px) {
+      .passo { padding: 44px 40px; }
+      .ambientes { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <a class="logo" href="#inicio">Marcenaria [CONFIRMAR]</a>
+  </header>
+
+  <main id="inicio">
+    <section class="abertura">
+      <div class="mancha mancha-madeira"></div>
+      <div class="mancha mancha-cobre"></div>
+      <div class="abertura-conteudo">
+        <div class="abertura-texto">
+          <h1>Peça seu orçamento em três passos</h1>
+          <p class="apoio">Conte o ambiente, as medidas e como falar com você. No fim, o resumo monta a mensagem e abre o WhatsApp da marcenaria pronto para enviar.</p>
+        </div>
+        <div class="progresso" aria-hidden="false">
+          <ol class="progresso-passos" id="passos-indice">
+            <li class="atual"><span class="numero">1</span><span class="rotulo">Ambiente</span></li>
+            <li><span class="numero">2</span><span class="rotulo">Medidas</span></li>
+            <li><span class="numero">3</span><span class="rotulo">Contato</span></li>
+          </ol>
+          <div class="trilha" role="progressbar" aria-label="Progresso do pedido de orçamento" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" id="barra-progresso">
+            <div class="trilha-preenchida" id="barra-preenchida"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="formacao">
+      <div class="mancha mancha-cobre"></div>
+      <div class="formacao-conteudo">
+        <form id="form-orcamento" novalidate>
+
+          <!-- passo 1: ambiente -->
+          <fieldset class="passo ativo" id="passo-1" data-passo="1">
+            <legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Passo 1: ambiente</legend>
+            <h2>Ambiente</h2>
+            <p class="intro">Qual móvel você quer planejar? Se forem dois ambientes, escolha o principal e conte o resto na descrição.</p>
+
+            <div class="campo">
+              <span class="rotulo-campo" id="rotulo-ambiente">Ambiente *</span>
+              <div class="ambientes" role="radiogroup" aria-labelledby="rotulo-ambiente" id="grupo-ambientes">
+                <label class="opcao">
+                  <input type="radio" name="ambiente" value="Cozinha">
+                  <span class="marca" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-6" fill="none" stroke="#fdfaf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  Cozinha
+                </label>
+                <label class="opcao">
+                  <input type="radio" name="ambiente" value="Closet">
+                  <span class="marca" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-6" fill="none" stroke="#fdfaf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  Closet
+                </label>
+                <label class="opcao">
+                  <input type="radio" name="ambiente" value="Quarto">
+                  <span class="marca" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-6" fill="none" stroke="#fdfaf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  Quarto
+                </label>
+                <label class="opcao">
+                  <input type="radio" name="ambiente" value="Sala">
+                  <span class="marca" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-6" fill="none" stroke="#fdfaf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  Sala
+                </label>
+                <label class="opcao">
+                  <input type="radio" name="ambiente" value="Área de serviço">
+                  <span class="marca" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-6" fill="none" stroke="#fdfaf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  Área de serviço
+                </label>
+                <label class="opcao">
+                  <input type="radio" name="ambiente" value="Escritório">
+                  <span class="marca" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-6" fill="none" stroke="#fdfaf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  Escritório
+                </label>
+                <label class="opcao">
+                  <input type="radio" name="ambiente" value="Outro">
+                  <span class="marca" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-6" fill="none" stroke="#fdfaf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  Outro
+                </label>
+              </div>
+              <p class="erro" id="erro-ambiente">Escolha o ambiente do móvel.</p>
+            </div>
+
+            <div class="campo">
+              <label for="descricao">Descrição do que você quer</label>
+              <span class="dica">Acabamento, cores, se já tem eletrodoméstico ou cama definidos. Quanto mais detalhe, melhor o orçamento.</span>
+              <textarea id="descricao" name="descricao" placeholder="Ex.: cozinha em L, porta de madeira com acabamento natural, bancada com cuberta de inox."></textarea>
+            </div>
+
+            <div class="botoes">
+              <button type="button" class="botao botao-primario" id="avancar-1">Continuar para as medidas</button>
+            </div>
+          </fieldset>
+
+          <!-- passo 2: medidas -->
+          <fieldset class="passo" id="passo-2" data-passo="2">
+            <legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Passo 2: medidas</legend>
+            <h2>Medidas</h2>
+            <p class="intro">Se você ainda não mediu o espaço, tudo bem: marque a opção de visita e a marcenaria mede no local.</p>
+
+            <div class="campo">
+              <label for="largura">Largura (cm)</label>
+              <input type="number" id="largura" name="largura" inputmode="numeric" min="1" max="2000" placeholder="Ex.: 320">
+              <p class="erro" id="erro-largura">Informe a largura em centímetros, um número maior que zero.</p>
+            </div>
+
+            <div class="campo">
+              <label for="altura">Altura (cm)</label>
+              <input type="number" id="altura" name="altura" inputmode="numeric" min="1" max="500" placeholder="Ex.: 260">
+              <p class="erro" id="erro-altura">Informe a altura em centímetros, um número maior que zero.</p>
+            </div>
+
+            <div class="campo">
+              <label for="profundidade">Profundidade (cm)</label>
+              <input type="number" id="profundidade" name="profundidade" inputmode="numeric" min="1" max="200" placeholder="Ex.: 60">
+              <p class="erro" id="erro-profundidade">Informe a profundidade em centímetros, um número maior que zero.</p>
+            </div>
+
+            <div class="campo">
+              <label for="tem-visita">Você já mediu o espaço?</label>
+              <select id="tem-visita" name="tem-visita">
+                <option value="">Escolha uma opção</option>
+                <option value="Sim, medi aqui">Sim, já medi aqui</option>
+                <option value="Não, quero visita para medir">Não, quero que a marcenaria vá medir</option>
+              </select>
+              <p class="erro" id="erro-visita">Escolha se você já mediu o espaço ou quer visita.</p>
+            </div>
+
+            <div class="botoes">
+              <button type="button" class="botao botao-secundario" id="voltar-2">Voltar</button>
+              <button type="button" class="botao botao-primario" id="avancar-2">Continuar para o contato</button>
+            </div>
+          </fieldset>
+
+          <!-- passo 3: contato -->
+          <fieldset class="passo" id="passo-3" data-passo="3">
+            <legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Passo 3: contato</legend>
+            <h2>Contato</h2>
+            <p class="intro">Com esses dados a marcenaria responde o orçamento. O telefone precisa ter DDD.</p>
+
+            <div class="campo">
+              <label for="nome">Nome *</label>
+              <input type="text" id="nome" name="nome" autocomplete="name" placeholder="Seu nome">
+              <p class="erro" id="erro-nome">Escreva seu nome com pelo menos duas palavras.</p>
+            </div>
+
+            <div class="campo">
+              <label for="telefone">Telefone com DDD *</label>
+              <input type="tel" id="telefone" name="telefone" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="(92) 99999-9999">
+              <p class="erro" id="erro-telefone">Informe o telefone com DDD, no formato (92) 99999-9999.</p>
+            </div>
+
+            <div class="campo">
+              <label for="email">E-mail</label>
+              <span class="dica">Opcional. Serve para receber o projeto desenhado depois.</span>
+              <input type="email" id="email" name="email" autocomplete="email" placeholder="voce@email.com">
+              <p class="erro" id="erro-email">Esse e-mail parece incompleto. Confira e tente de novo.</p>
+            </div>
+
+            <div class="campo">
+              <label for="bairro">Bairro e cidade *</label>
+              <input type="text" id="bairro" name="bairro" autocomplete="address-level2" placeholder="Ex.: Flores, Manaus">
+              <p class="erro" id="erro-bairro">Escreva o bairro e a cidade para a marcenaria saber se atende sua região.</p>
+            </div>
+
+            <div class="botoes">
+              <button type="button" class="botao botao-secundario" id="voltar-3">Voltar</button>
+              <button type="submit" class="botao botao-primario">Ver o resumo do pedido</button>
+            </div>
+          </fieldset>
+
+          <!-- passo 4: resumo -->
+          <fieldset class="passo" id="passo-4" data-passo="4">
+            <legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Resumo do pedido</legend>
+            <h2>Resumo do pedido</h2>
+            <p class="intro">Confira os dados. O botão abaixo abre o WhatsApp com a mensagem pronta; falta só apertar enviar.</p>
+
+            <div class="resumo-lista" id="resumo-lista">
+              <div class="resumo-item"><span class="rotulo">Ambiente</span><span class="valor" id="res-ambiente"></span></div>
+              <div class="resumo-item"><span class="rotulo">Descrição</span><span class="valor" id="res-descricao"></span></div>
+              <div class="resumo-item"><span class="rotulo">Medidas</span><span class="valor" id="res-medidas"></span></div>
+              <div class="resumo-item"><span class="rotulo">Medição</span><span class="valor" id="res-visita"></span></div>
+              <div class="resumo-item"><span class="rotulo">Nome</span><span class="valor" id="res-nome"></span></div>
+              <div class="resumo-item"><span class="rotulo">Telefone</span><span class="valor" id="res-telefone"></span></div>
+              <div class="resumo-item"><span class="rotulo">E-mail</span><span class="valor" id="res-email"></span></div>
+              <div class="resumo-item"><span class="rotulo">Bairro e cidade</span><span class="valor" id="res-bairro"></span></div>
+            </div>
+
+            <p class="aviso-envio" id="aviso-numero">Número da marcenaria: [CONFIRMAR]. O botão abre o WhatsApp para você escolher o contato até o número ser publicado.</p>
+
+            <div class="botoes">
+              <button type="button" class="botao botao-secundario" id="voltar-4">Voltar e corrigir</button>
+              <a class="botao botao-primario" id="botao-whatsapp" href="#" target="_blank" rel="noopener">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.5-1.1.1-.2 0-.4 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.4c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.1s.9 2.5 1 2.6c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.5-.3z"/></svg>
+                Enviar pelo WhatsApp
+              </a>
+            </div>
+          </fieldset>
+
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Formulário de orçamento de móveis planejados. A marcenaria responde pelo WhatsApp.</p>
+  </footer>
+
+  <script>
+    const NUMERO_MARCENARIA = '[CONFIRMAR]'; // trocar pelo número com DDI e DDD, só dígitos, quando a marcenaria informar
+
+    const totalPassos = 3;
+    const passosIndice = Array.from(document.querySelectorAll('#passos-indice li'));
+    const barra = document.getElementById('barra-progresso');
+    const barraPreenchida = document.getElementById('barra-preenchida');
+    const form = document.getElementById('form-orcamento');
+
+    function mostrarPasso(numero) {
+      document.querySelectorAll('.passo').forEach((p) => {
+        p.classList.toggle('ativo', Number(p.dataset.passo) === numero);
+      });
+
+      const concluido = Math.min(numero, totalPassos);
+      passosIndice.forEach((li, i) => {
+        li.classList.toggle('atual', i + 1 === concluido);
+        li.classList.toggle('feito', i + 1 < concluido);
+      });
+
+      barraPreenchida.style.width = (concluido / totalPassos) * 100 + '%';
+      barra.setAttribute('aria-valuenow', String(concluido));
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function marcarErro(campo, mensagem) {
+      const erro = document.getElementById('erro-' + campo);
+      erro.textContent = mensagem;
+      erro.classList.add('mostrar');
+      const input = document.getElementById(campo) || document.querySelector('[name="' + campo + '"]');
+      if (input && input.setAttribute) input.setAttribute('aria-invalid', 'true');
+      return false;
+    }
+
+    function limparErro(campo) {
+      const erro = document.getElementById('erro-' + campo);
+      if (erro) erro.classList.remove('mostrar');
+      const input = document.getElementById(campo);
+      if (input) input.removeAttribute('aria-invalid');
+    }
+
+    function valor(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function validarAmbiente() {
+      const escolhido = document.querySelector('input[name="ambiente"]:checked');
+      if (!escolhido) return marcarErro('ambiente', 'Escolha o ambiente do móvel.');
+      limparErro('ambiente');
+      return true;
+    }
+
+    function validarMedida(id, maximo, nome) {
+      const bruto = valor(id);
+      if (bruto === '') return marcarErro(id, 'Informe a ' + nome + ' em centímetros ou escolha a opção de visita.');
+      const numero = Number(bruto);
+      if (!Number.isFinite(numero) || numero <= 0) return marcarErro(id, 'A ' + nome + ' precisa ser um número maior que zero.');
+      if (numero > maximo) return marcarErro(id, 'A ' + nome + ' de ' + numero + ' cm passa do que dá para fazer num móvel só. Confira a medida.');
+      limparErro(id);
+      return true;
+    }
+
+    function validarVisita() {
+      if (valor('tem-visita') === '') return marcarErro('visita', 'Escolha se você já mediu o espaço ou quer visita.');
+      limparErro('visita');
+      return true;
+    }
+
+    function validarPasso1() {
+      return validarAmbiente();
+    }
+
+    function validarPasso2() {
+      const visita = valor('tem-visita');
+      const semMedida = visita === 'Não, quero visita para medir';
+      let ok = validarVisita();
+      if (semMedida) {
+        // sem visita marcada, as medidas são obrigatórias; com visita, podem ficar em branco
+        ['largura', 'altura', 'profundidade'].forEach(limparErro);
+        return ok;
+      }
+      ok = validarMedida('largura', 2000, 'largura') && ok;
+      ok = validarMedida('altura', 500, 'altura') && ok;
+      ok = validarMedida('profundidade', 200, 'profundidade') && ok;
+      return ok;
+    }
+
+    function validarPasso3() {
+      let ok = true;
+
+      const nome = valor('nome');
+      if (nome.length < 3 || !nome.includes(' ')) {
+        ok = false;
+        marcarErro('nome', 'Escreva seu nome completo, com pelo menos duas palavras.');
+      } else {
+        limparErro('nome');
+      }
+
+      const telefone = valor('telefone');
+      const digitos = telefone.replace(/\D/g, '');
+      if (digitos.length < 10 || digitos.length > 11) {
+        ok = false;
+        marcarErro('telefone', 'Informe o telefone com DDD, no formato (92) 99999-9999.');
+      } else {
+        limparErro('telefone');
+      }
+
+      const email = valor('email');
+      if (email !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        ok = false;
+        marcarErro('email', 'Esse e-mail parece incompleto. Confira e tente de novo.');
+      } else {
+        limparErro('email');
+      }
+
+      const bairro = valor('bairro');
+      if (bairro.length < 3) {
+        ok = false;
+        marcarErro('bairro', 'Escreva o bairro e a cidade para a marcenaria saber se atende sua região.');
+      } else {
+        limparErro('bairro');
+      }
+
+      return ok;
+    }
+
+    function montarResumo() {
+      const ambiente = document.querySelector('input[name="ambiente"]:checked');
+      const descricao = valor('descricao');
+      const largura = valor('largura');
+      const altura = valor('altura');
+      const profundidade = valor('profundidade');
+      const visita = valor('tem-visita');
+
+      const pares = [
+        ['res-ambiente', ambiente ? ambiente.value : ''],
+        ['res-descricao', descricao],
+        ['res-medidas', largura || altura || profundidade
+          ? [largura && largura + ' cm de largura', altura && altura + ' cm de altura', profundidade && profundidade + ' cm de profundidade'].filter(Boolean).join(', ')
+          : ''],
+        ['res-visita', visita],
+        ['res-nome', valor('nome')],
+        ['res-telefone', valor('telefone')],
+        ['res-email', valor('email')],
+        ['res-bairro', valor('bairro')],
+      ];
+
+      pares.forEach(([id, texto]) => {
+        const alvo = document.getElementById(id);
+        alvo.textContent = texto === '' ? 'Não informado' : texto;
+        alvo.classList.toggle('vazio', texto === '');
+      });
+
+      const partes = [
+        'Olá, quero um orçamento de móvel planejado.',
+        'Ambiente: ' + (ambiente ? ambiente.value : '-'),
+      ];
+      if (descricao) partes.push('Descrição: ' + descricao);
+      if (largura || altura || profundidade) {
+        partes.push('Medidas: ' + [largura && largura + ' cm de largura', altura && altura + ' cm de altura', profundidade && profundidade + ' cm de profundidade'].filter(Boolean).join(', '));
+      }
+      if (visita) partes.push('Medição: ' + visita);
+      partes.push('Nome: ' + valor('nome'));
+      partes.push('Telefone: ' + valor('telefone'));
+      if (valor('email')) partes.push('E-mail: ' + valor('email'));
+      partes.push('Bairro e cidade: ' + valor('bairro'));
+
+      const texto = encodeURIComponent(partes.join('\n'));
+      const destino = NUMERO_MARCENARIA.includes('CONFIRMAR')
+        ? 'https://wa.me/?text=' + texto
+        : 'https://wa.me/' + NUMERO_MARCENARIA + '?text=' + texto;
+      document.getElementById('botao-whatsapp').href = destino;
+    }
+
+    function irParaResumo() {
+      montarResumo();
+      mostrarPasso(4);
+    }
+
+    // navegação
+    document.getElementById('avancar-1').addEventListener('click', () => {
+      if (validarPasso1()) mostrarPasso(2);
+    });
+
+    document.getElementById('avancar-2').addEventListener('click', () => {
+      if (validarPasso2()) mostrarPasso(3);
+    });
+
+    document.getElementById('voltar-2').addEventListener('click', () => mostrarPasso(1));
+    document.getElementById('voltar-3').addEventListener('click', () => mostrarPasso(2));
+    document.getElementById('voltar-4').addEventListener('click', () => mostrarPasso(3));
+
+    form.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      if (validarPasso3()) irParaResumo();
+    });
+
+    // limpa o erro quando a pessoa corrige o campo
+    ['largura', 'altura', 'profundidade', 'nome', 'telefone', 'email', 'bairro'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', () => limparErro(id));
+    });
+    document.getElementById('tem-visita').addEventListener('change', () => limparErro('visita'));
+    document.querySelectorAll('input[name="ambiente"]').forEach((radio) => {
+      radio.addEventListener('change', () => limparErro('ambiente'));
+    });
+
+    // máscara simples do telefone: (92) 99999-9999
+    document.getElementById('telefone').addEventListener('input', (evento) => {
+      const digitos = evento.target.value.replace(/\D/g, '').slice(0, 11);
+      let formatado = digitos;
+      if (digitos.length > 2) formatado = '(' + digitos.slice(0, 2) + ') ' + digitos.slice(2);
+      if (digitos.length > 7) {
+        const corte = digitos.length > 9 ? 7 : 6;
+        formatado = '(' + digitos.slice(0, 2) + ') ' + digitos.slice(2, corte) + '-' + digitos.slice(corte);
+      }
+      evento.target.value = formatado;
+    });
+  </script>
+</body>
+</html>
