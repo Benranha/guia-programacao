@@ -55,6 +55,11 @@
       outline-offset: 3px;
     }
 
+    a { color: var(--madeira); }
+    a:hover { color: var(--madeira-escuro); }
+
+    .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
     /* topo em cápsula */
     .topo {
       position: fixed;
@@ -281,9 +286,10 @@
       transition: border-color 0.2s, background-color 0.2s;
     }
 
+    .campo label.opcao { display: flex; margin-bottom: 0; font-weight: 500; color: var(--texto); }
     .opcao:hover { border-color: var(--madeira); }
 
-    .opcao input { position: absolute; opacity: 0; }
+    .opcao input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
 
     .opcao .marca {
       display: inline-flex;
@@ -298,6 +304,7 @@
     }
 
     .opcao .marca svg { display: none; }
+    .opcao .marca { align-self: center; }
 
     .opcao:has(input:checked) {
       border-color: var(--madeira);
@@ -442,7 +449,7 @@
 
           <!-- passo 1: ambiente -->
           <fieldset class="passo ativo" id="passo-1" data-passo="1">
-            <legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Passo 1: ambiente</legend>
+            <legend class="so-leitor">Passo 1: ambiente</legend>
             <h2>Ambiente</h2>
             <p class="intro">Qual móvel você quer planejar? Se forem dois ambientes, escolha o principal e conte o resto na descrição.</p>
 
@@ -485,7 +492,7 @@
                   Outro
                 </label>
               </div>
-              <p class="erro" id="erro-ambiente">Escolha o ambiente do móvel.</p>
+              <p class="erro" role="alert" id="erro-ambiente">Escolha o ambiente do móvel.</p>
             </div>
 
             <div class="campo">
@@ -501,36 +508,36 @@
 
           <!-- passo 2: medidas -->
           <fieldset class="passo" id="passo-2" data-passo="2">
-            <legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Passo 2: medidas</legend>
+            <legend class="so-leitor">Passo 2: medidas</legend>
             <h2>Medidas</h2>
             <p class="intro">Se você ainda não mediu o espaço, tudo bem: marque a opção de visita e a marcenaria mede no local.</p>
 
             <div class="campo">
               <label for="largura">Largura (cm)</label>
               <input type="number" id="largura" name="largura" inputmode="numeric" min="1" max="2000" placeholder="Ex.: 320">
-              <p class="erro" id="erro-largura">Informe a largura em centímetros, um número maior que zero.</p>
+              <p class="erro" role="alert" id="erro-largura">Informe a largura em centímetros, um número maior que zero.</p>
             </div>
 
             <div class="campo">
               <label for="altura">Altura (cm)</label>
               <input type="number" id="altura" name="altura" inputmode="numeric" min="1" max="500" placeholder="Ex.: 260">
-              <p class="erro" id="erro-altura">Informe a altura em centímetros, um número maior que zero.</p>
+              <p class="erro" role="alert" id="erro-altura">Informe a altura em centímetros, um número maior que zero.</p>
             </div>
 
             <div class="campo">
               <label for="profundidade">Profundidade (cm)</label>
               <input type="number" id="profundidade" name="profundidade" inputmode="numeric" min="1" max="200" placeholder="Ex.: 60">
-              <p class="erro" id="erro-profundidade">Informe a profundidade em centímetros, um número maior que zero.</p>
+              <p class="erro" role="alert" id="erro-profundidade">Informe a profundidade em centímetros, um número maior que zero.</p>
             </div>
 
             <div class="campo">
-              <label for="tem-visita">Você já mediu o espaço?</label>
-              <select id="tem-visita" name="tem-visita">
+              <label for="visita">Você já mediu o espaço?</label>
+              <select id="visita" name="visita">
                 <option value="">Escolha uma opção</option>
                 <option value="Sim, medi aqui">Sim, já medi aqui</option>
                 <option value="Não, quero visita para medir">Não, quero que a marcenaria vá medir</option>
               </select>
-              <p class="erro" id="erro-visita">Escolha se você já mediu o espaço ou quer visita.</p>
+              <p class="erro" role="alert" id="erro-visita">Escolha se você já mediu o espaço ou quer visita.</p>
             </div>
 
             <div class="botoes">
@@ -541,33 +548,33 @@
 
           <!-- passo 3: contato -->
           <fieldset class="passo" id="passo-3" data-passo="3">
-            <legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Passo 3: contato</legend>
+            <legend class="so-leitor">Passo 3: contato</legend>
             <h2>Contato</h2>
             <p class="intro">Com esses dados a marcenaria responde o orçamento. O telefone precisa ter DDD.</p>
 
             <div class="campo">
               <label for="nome">Nome *</label>
               <input type="text" id="nome" name="nome" autocomplete="name" placeholder="Seu nome">
-              <p class="erro" id="erro-nome">Escreva seu nome com pelo menos duas palavras.</p>
+              <p class="erro" role="alert" id="erro-nome">Escreva seu nome com pelo menos duas palavras.</p>
             </div>
 
             <div class="campo">
               <label for="telefone">Telefone com DDD *</label>
               <input type="tel" id="telefone" name="telefone" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="(92) 99999-9999">
-              <p class="erro" id="erro-telefone">Informe o telefone com DDD, no formato (92) 99999-9999.</p>
+              <p class="erro" role="alert" id="erro-telefone">Informe o telefone com DDD, no formato (92) 99999-9999.</p>
             </div>
 
             <div class="campo">
               <label for="email">E-mail</label>
               <span class="dica">Opcional. Serve para receber o projeto desenhado depois.</span>
               <input type="email" id="email" name="email" autocomplete="email" placeholder="voce@email.com">
-              <p class="erro" id="erro-email">Esse e-mail parece incompleto. Confira e tente de novo.</p>
+              <p class="erro" role="alert" id="erro-email">Esse e-mail parece incompleto. Confira e tente de novo.</p>
             </div>
 
             <div class="campo">
               <label for="bairro">Bairro e cidade *</label>
               <input type="text" id="bairro" name="bairro" autocomplete="address-level2" placeholder="Ex.: Flores, Manaus">
-              <p class="erro" id="erro-bairro">Escreva o bairro e a cidade para a marcenaria saber se atende sua região.</p>
+              <p class="erro" role="alert" id="erro-bairro">Escreva o bairro e a cidade para a marcenaria saber se atende sua região.</p>
             </div>
 
             <div class="botoes">
@@ -578,7 +585,7 @@
 
           <!-- passo 4: resumo -->
           <fieldset class="passo" id="passo-4" data-passo="4">
-            <legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Resumo do pedido</legend>
+            <legend class="so-leitor">Resumo do pedido</legend>
             <h2>Resumo do pedido</h2>
             <p class="intro">Confira os dados. O botão abaixo abre o WhatsApp com a mensagem pronta; falta só apertar enviar.</p>
 
@@ -650,7 +657,7 @@
     function limparErro(campo) {
       const erro = document.getElementById('erro-' + campo);
       if (erro) erro.classList.remove('mostrar');
-      const input = document.getElementById(campo);
+      const input = document.getElementById(campo) || document.querySelector('[name="' + campo + '"]');
       if (input) input.removeAttribute('aria-invalid');
     }
 
@@ -676,7 +683,7 @@
     }
 
     function validarVisita() {
-      if (valor('tem-visita') === '') return marcarErro('visita', 'Escolha se você já mediu o espaço ou quer visita.');
+      if (valor('visita') === '') return marcarErro('visita', 'Escolha se você já mediu o espaço ou quer visita.');
       limparErro('visita');
       return true;
     }
@@ -686,7 +693,7 @@
     }
 
     function validarPasso2() {
-      const visita = valor('tem-visita');
+      const visita = valor('visita');
       const semMedida = visita === 'Não, quero visita para medir';
       let ok = validarVisita();
       if (semMedida) {
@@ -745,7 +752,7 @@
       const largura = valor('largura');
       const altura = valor('altura');
       const profundidade = valor('profundidade');
-      const visita = valor('tem-visita');
+      const visita = valor('visita');
 
       const pares = [
         ['res-ambiente', ambiente ? ambiente.value : ''],
@@ -814,7 +821,7 @@
     ['largura', 'altura', 'profundidade', 'nome', 'telefone', 'email', 'bairro'].forEach((id) => {
       document.getElementById(id).addEventListener('input', () => limparErro(id));
     });
-    document.getElementById('tem-visita').addEventListener('change', () => limparErro('visita'));
+    document.getElementById('visita').addEventListener('change', () => limparErro('visita'));
     document.querySelectorAll('input[name="ambiente"]').forEach((radio) => {
       radio.addEventListener('change', () => limparErro('ambiente'));
     });
