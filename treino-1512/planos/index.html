@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planos e preços: Tarefinha</title>
+  <meta name="description" content="Planos do Tarefinha, o aplicativo de tarefas domésticas para crianças. Compare os planos, veja os preços mensal e anual e tire suas dúvidas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --azul: #2f6b8f;
+      --azul-escuro: #1e4a66;
+      --mel: #e0a33e;
+      --mel-escuro: #b57f24;
+      --fundo: #f2f5f7;
+      --superficie: #fbfcfd;
+      --texto: #22333d;
+      --texto-suave: #566772;
+      --linha: #b3c3cd;
+      --claro-sobre-escuro: #d7e4ec;
+      --fonte-titulo: 'Fraunces', Georgia, serif;
+      --fonte-texto: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --espaco: 16px;
+      --espaco-grande: 72px;
+      --raio: 32px;
+      --sombra: 0 10px 24px rgba(47, 107, 143, 0.28);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+
+    body {
+      font-family: var(--fonte-texto);
+      font-size: 17px;
+      line-height: 1.65;
+      background: var(--fundo);
+      color: var(--texto);
+      overflow-x: clip;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--azul-escuro);
+    }
+
+    h1 { font-size: clamp(2.4rem, 8vw, 4.4rem); margin-bottom: 20px; }
+    h2 { font-size: clamp(1.8rem, 5vw, 2.7rem); margin-bottom: 12px; }
+    h3 { font-size: clamp(1.25rem, 3vw, 1.5rem); font-weight: 500; font-style: italic; margin-bottom: 8px; }
+
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid var(--mel);
+      outline-offset: 3px;
+    }
+
+    /* topo em cápsula */
+    .topo {
+      position: fixed;
+      top: calc(8px + env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 4px 8px 4px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      background: rgba(251, 252, 253, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--linha);
+      border-radius: 999px;
+      z-index: 100;
+      animation: entrar 0.7s ease both;
+    }
+
+    .logo {
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--azul-escuro);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav { display: flex; }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 8px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--azul);
+      text-decoration: none;
+      border-radius: 999px;
+      transition: color 0.2s, background-color 0.2s;
+    }
+
+    .nav a:hover { color: var(--mel-escuro); background: rgba(224, 163, 62, 0.12); }
+
+    /* fundo com manchas */
+    .mancha {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .mancha-azul { width: 340px; height: 340px; background: #8fb8cf; opacity: 0.45; top: -60px; right: -120px; }
+    .mancha-mel { width: 280px; height: 280px; background: #ecc889; opacity: 0.4; bottom: -40px; left: -100px; }
+
+    /* abertura */
+    .abertura {
+      position: relative;
+      overflow: hidden;
+      padding: 128px 20px var(--espaco-grande);
+    }
+
+    .abertura-conteudo {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .abertura-texto { animation: entrar 0.8s 0.15s ease both; }
+    .abertura-arte { animation: entrar 0.8s 0.3s ease both; }
+
+    .abertura p.apoio {
+      max-width: 34em;
+      color: var(--texto-suave);
+      margin-bottom: 28px;
+    }
+
+    .botao {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0 32px;
+      background: var(--azul);
+      color: var(--superficie);
+      font-family: var(--fonte-texto);
+      font-weight: 600;
+      font-size: 17px;
+      text-decoration: none;
+      border: 0;
+      border-radius: 999px;
+      box-shadow: var(--sombra);
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .botao:hover { background: var(--azul-escuro); transform: translateY(-2px); }
+    .botao:focus-visible { outline: 3px solid var(--mel); outline-offset: 4px; }
+
+    .arte-painel {
+      background: var(--azul);
+      border-radius: 140px 140px var(--raio) var(--raio);
+      padding: 36px 24px 0;
+      max-width: 340px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .arte-painel svg { display: block; width: 100%; height: auto; }
+
+    /* seções */
+    .secao {
+      position: relative;
+      overflow: hidden;
+      padding: var(--espaco-grande) 20px;
+    }
+
+    .secao-conteudo { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; }
+
+    .secao h2::after {
+      content: '';
+      display: block;
+      width: 56px;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--mel);
+      margin-top: 12px;
+    }
+
+    .secao .intro { color: var(--texto-suave); max-width: 36em; margin: 16px 0 36px; }
+
+    /* alternância mensal e anual */
+    .alternancia {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      background: var(--superficie);
+      border: 1px solid var(--linha);
+      border-radius: 999px;
+      margin-bottom: 32px;
+    }
+
+    .alternancia button {
+      min-height: 44px;
+      padding: 0 20px;
+      font-family: var(--fonte-texto);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--azul);
+      background: transparent;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .alternancia button:hover { background: rgba(47, 107, 143, 0.1); }
+
+    .alternancia button[aria-pressed="true"] {
+      background: var(--azul);
+      color: var(--superficie);
+    }
+
+    .alternancia button[aria-pressed="true"]:hover { background: var(--azul-escuro); }
+
+    /* planos */
+    .grade-planos {
+      display: grid;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .plano {
+      background: var(--superficie);
+      border-radius: var(--raio);
+      padding: 28px 26px;
+      box-shadow: 0 2px 0 rgba(47, 107, 143, 0.08);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .plano:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(47, 107, 143, 0.16);
+    }
+
+    .plano-destaque {
+      background: var(--azul-escuro);
+      border-radius: 56px 12px 56px 12px;
+    }
+
+    .plano-destaque:hover { box-shadow: 0 14px 28px rgba(30, 74, 102, 0.3); }
+
+    .plano-destaque h3 { color: var(--superficie); font-style: normal; font-weight: 700; }
+
+    .etiqueta {
+      display: inline-block;
+      padding: 4px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--azul-escuro);
+      background: var(--mel);
+      border-radius: 999px;
+    }
+
+    .plano .divisoria {
+      border: 0;
+      border-top: 1px dashed var(--linha);
+      margin: 14px 0;
+    }
+
+    .plano-destaque .divisoria { border-top-color: rgba(215, 228, 236, 0.4); }
+
+    .plano .descricao { color: var(--texto-suave); font-size: 15px; }
+    .plano-destaque .descricao { color: var(--claro-sobre-escuro); }
+
+    .valor {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 12px 0 4px;
+    }
+
+    .valor-numero {
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      font-size: clamp(1.6rem, 4.5vw, 2rem);
+      line-height: 1.1;
+      color: var(--azul-escuro);
+    }
+
+    .plano-destaque .valor-numero { color: var(--superficie); }
+
+    .valor-periodo { font-size: 15px; color: var(--texto-suave); }
+    .plano-destaque .valor-periodo { color: var(--claro-sobre-escuro); }
+
+    .economia {
+      min-height: 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--mel-escuro);
+      margin-bottom: 8px;
+    }
+
+    .plano-destaque .economia { color: var(--mel); }
+
+    .lista {
+      list-style: none;
+      margin: 14px 0 24px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .plano-destaque .lista { color: var(--claro-sobre-escuro); }
+    .plano-destaque .lista svg { color: var(--mel); }
+
+    .lista li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 16px;
+    }
+
+    .lista svg {
+      color: var(--azul);
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin-top: 3px;
+    }
+
+    .plano .botao-plano {
+      width: 100%;
+      background: transparent;
+      color: var(--azul);
+      border: 2px solid var(--azul);
+      box-shadow: none;
+    }
+
+    .plano .botao-plano:hover {
+      background: var(--azul);
+      color: var(--superficie);
+      transform: translateY(-2px);
+    }
+
+    .plano-destaque .botao-plano {
+      background: var(--mel);
+      color: var(--azul-escuro);
+      border-color: var(--mel);
+    }
+
+    .plano-destaque .botao-plano:hover {
+      background: var(--mel-escuro);
+      border-color: var(--mel-escuro);
+      color: var(--superficie);
+    }
+
+    /* perguntas frequentes */
+    .faq { display: grid; gap: 14px; max-width: 760px; }
+
+    .faq-item {
+      background: var(--superficie);
+      border-radius: 24px;
+      padding: 8px 22px;
+      box-shadow: 0 2px 0 rgba(47, 107, 143, 0.08);
+    }
+
+    .faq-item summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 56px;
+      font-weight: 600;
+      font-size: 17px;
+      color: var(--azul-escuro);
+      cursor: pointer;
+      list-style: none;
+      transition: color 0.2s;
+    }
+
+    .faq-item summary::-webkit-details-marker { display: none; }
+
+    .faq-item summary:hover { color: var(--mel-escuro); }
+
+    .faq-item summary svg {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      transition: transform 0.25s;
+    }
+
+    .faq-item[open] summary svg { transform: rotate(45deg); }
+
+    .faq-item p {
+      color: var(--texto-suave);
+      padding: 4px 0 18px;
+      max-width: 60ch;
+    }
+
+    /* chamado final */
+    .final-painel {
+      background: var(--superficie);
+      border-radius: 56px;
+      padding: 40px 28px;
+      display: grid;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .final-painel p { color: var(--texto-suave); }
+    .final-painel .aviso { font-size: 15px; margin-top: 12px; }
+
+    .rodape {
+      padding: 32px 20px calc(32px + env(safe-area-inset-bottom));
+      text-align: center;
+      font-size: 15px;
+      color: var(--texto-suave);
+    }
+
+    @keyframes entrar {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (max-width: 419px) {
+      .logo { display: none; }
+      .topo { justify-content: center; padding-left: 8px; }
+    }
+
+    @media (min-width: 560px) {
+      .topo { padding-left: 24px; }
+      .nav a { padding: 0 16px; font-size: 16px; }
+      .logo { font-size: 1.25rem; }
+    }
+
+    @media (min-width: 720px) {
+      .grade-planos { grid-template-columns: repeat(3, 1fr); }
+      .final-painel { grid-template-columns: 1.4fr 1fr; padding: 48px; }
+    }
+
+    @media (min-width: 900px) {
+      .abertura-conteudo { grid-template-columns: 1.3fr 1fr; }
+      .abertura { padding-top: 160px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <a class="logo" href="#inicio">Tarefinha</a>
+    <nav class="nav" aria-label="Seções da página">
+      <a href="#planos">Planos</a>
+      <a href="#duvidas">Dúvidas</a>
+      <a href="#comecar">Começar</a>
+    </nav>
+  </header>
+
+  <main id="inicio">
+    <section class="abertura">
+      <div class="mancha mancha-azul"></div>
+      <div class="mancha mancha-mel"></div>
+      <div class="abertura-conteudo">
+        <div class="abertura-texto">
+          <h1>Planos do Tarefinha, do jeito que sua casa funciona</h1>
+          <p class="apoio">O aplicativo que põe as tarefas de casa na forma de missões para as crianças. Escolha o plano pelo tamanho da família: dá para trocar ou cancelar quando quiser.</p>
+          <a class="botao" href="#planos">Ver os planos</a>
+        </div>
+        <div class="abertura-arte" aria-hidden="true">
+          <div class="arte-painel">
+            <svg viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg">
+              <rect x="60" y="30" width="120" height="160" rx="16" fill="#fbfcfd"/>
+              <rect x="76" y="52" width="88" height="12" rx="6" fill="#8fb8cf"/>
+              <path d="M78 92l8 8 14-16" stroke="#2f6b8f" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="106" y="90" width="58" height="10" rx="5" fill="#b3c3cd"/>
+              <path d="M78 126l8 8 14-16" stroke="#2f6b8f" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="106" y="124" width="58" height="10" rx="5" fill="#b3c3cd"/>
+              <rect x="78" y="156" width="86" height="10" rx="5" fill="#ecc889"/>
+              <path d="M0 200h240v20H0z" fill="#e0a33e"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="planos" class="secao">
+      <div class="mancha mancha-mel"></div>
+      <div class="secao-conteudo">
+        <h2>Escolha o plano</h2>
+        <p class="intro">Os três planos têm o mesmo aplicativo. O que muda é quantas crianças entram e até onde você acompanha. No plano anual, o pagamento é único por ano.</p>
+
+        <div class="alternancia" role="group" aria-label="Escolher cobrança mensal ou anual">
+          <button type="button" id="botao-mensal" aria-pressed="true">Mensal</button>
+          <button type="button" id="botao-anual" aria-pressed="false">Anual</button>
+        </div>
+
+        <div class="grade-planos">
+          <article class="plano">
+            <h3>Começo</h3>
+            <p class="descricao">Para uma família com uma ou duas crianças que está começando com as tarefas.</p>
+            <hr class="divisoria">
+            <div class="valor">
+              <span class="valor-numero" data-mensal="R$ [CONFIRMAR]" data-anual="R$ [CONFIRMAR]">R$ [CONFIRMAR]</span>
+              <span class="valor-periodo" data-mensal="/mês" data-anual="/ano">/mês</span>
+            </div>
+            <p class="economia" data-mensal="[CONFIRMAR]" data-anual="[CONFIRMAR]">[CONFIRMAR]</p>
+            <hr class="divisoria">
+            <ul class="lista">
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Até 2 crianças</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tarefas diárias e semanais</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Quadro de missões concluídas</li>
+            </ul>
+            <a class="botao botao-plano" href="#comecar">Começar grátis</a>
+          </article>
+
+          <article class="plano plano-destaque">
+            <span class="etiqueta">Mais escolhido</span>
+            <h3>Família</h3>
+            <p class="descricao">Para quem quer ver o dia inteiro da casa em um só lugar.</p>
+            <hr class="divisoria">
+            <div class="valor">
+              <span class="valor-numero" data-mensal="R$ [CONFIRMAR]" data-anual="R$ [CONFIRMAR]">R$ [CONFIRMAR]</span>
+              <span class="valor-periodo" data-mensal="/mês" data-anual="/ano">/mês</span>
+            </div>
+            <p class="economia" data-mensal="[CONFIRMAR]" data-anual="[CONFIRMAR]">[CONFIRMAR]</p>
+            <hr class="divisoria">
+            <ul class="lista">
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Crianças ilimitadas</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tudo do plano Começo</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Recompensas e pontos por missão</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Avisos para os pais quando algo atrasa</li>
+            </ul>
+            <a class="botao botao-plano" href="#comecar">Começar grátis</a>
+          </article>
+
+          <article class="plano">
+            <h3>Grupo</h3>
+            <p class="descricao">Para tias, avós e cuidadores que também ajudam por perto.</p>
+            <hr class="divisoria">
+            <div class="valor">
+              <span class="valor-numero" data-mensal="R$ [CONFIRMAR]" data-anual="R$ [CONFIRMAR]">R$ [CONFIRMAR]</span>
+              <span class="valor-periodo" data-mensal="/mês" data-anual="/ano">/mês</span>
+            </div>
+            <p class="economia" data-mensal="[CONFIRMAR]" data-anual="[CONFIRMAR]">[CONFIRMAR]</p>
+            <hr class="divisoria">
+            <ul class="lista">
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tudo do plano Família</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Adultos extras com acesso de leitura</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Relatório da semana da casa</li>
+            </ul>
+            <a class="botao botao-plano" href="#comecar">Começar grátis</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="duvidas" class="secao">
+      <div class="mancha mancha-azul"></div>
+      <div class="secao-conteudo">
+        <h2>Perguntas frequentes</h2>
+        <p class="intro">As dúvidas que mais aparecem antes de assinar.</p>
+        <div class="faq">
+          <details class="faq-item">
+            <summary>Dá para usar de graça antes de pagar?
+              <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 4v14M4 11h14" stroke="#e0a33e" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </summary>
+            <p>Dá. Dá para começar grátis e criar as primeiras missões. Quando a rotina pegar ritmo, você escolhe um plano. [CONFIRMAR] o que o grátis inclui.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Qual a diferença entre o plano mensal e o anual?
+              <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 4v14M4 11h14" stroke="#e0a33e" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </summary>
+            <p>No mensal você paga todo mês e pode parar quando quiser. No anual paga uma vez por ano. Os valores de cada plano estão nos cartões acima.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Posso trocar de plano depois?
+              <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 4v14M4 11h14" stroke="#e0a33e" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </summary>
+            <p>Sim. Dá para subir ou descer de plano a qualquer momento, [CONFIRMAR] como funciona a cobrança na troca.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Quantas crianças entram no mesmo plano?
+              <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 4v14M4 11h14" stroke="#e0a33e" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </summary>
+            <p>Depende do plano: o Começo leva até 2 crianças e o Família leva quantas forem precisas. Cada criança tem seu próprio perfil e suas missões.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Como funciona o cancelamento?
+              <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 4v14M4 11h14" stroke="#e0a33e" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </summary>
+            <p>Você cancela nas configurações do aplicativo. [CONFIRMAR] regras de cobrança do período já pago.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="comecar" class="secao">
+      <div class="mancha mancha-mel"></div>
+      <div class="secao-conteudo">
+        <div class="final-painel">
+          <div>
+            <h2>Comece grátis hoje</h2>
+            <p>Crie o perfil das crianças e lance a primeira missão do dia. Se quiser acompanhar de perto, é só escolher um plano depois.</p>
+            <p class="aviso">Endereço do cadastro no aplicativo: [CONFIRMAR].</p>
+          </div>
+          <button type="button" class="botao">Criar conta grátis</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Tarefinha, o aplicativo de tarefas domésticas para crianças.</p>
+  </footer>
+
+  <script>
+    const botaoMensal = document.getElementById('botao-mensal');
+    const botaoAnual = document.getElementById('botao-anual');
+    const campos = document.querySelectorAll('[data-mensal]');
+
+    function alternar(modo) {
+      const ehAnual = modo === 'anual';
+      botaoMensal.setAttribute('aria-pressed', String(!ehAnual));
+      botaoAnual.setAttribute('aria-pressed', String(ehAnual));
+      campos.forEach((campo) => {
+        campo.textContent = campo.dataset[modo];
+      });
+    }
+
+    botaoMensal.addEventListener('click', () => alternar('mensal'));
+    botaoAnual.addEventListener('click', () => alternar('anual'));
+  </script>
+</body>
+</html>
