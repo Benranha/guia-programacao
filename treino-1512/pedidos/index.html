@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedidos: Terraça Caçambas</title>
+  <meta name="description" content="Painel de pedidos da Terraça Caçambas: busque por cliente, filtre por situação e acompanhe os contadores da operação.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ferrugem: #b4552d;
+      --ferrugem-escuro: #8a3f20;
+      --aço: #45566b;
+      --aço-escuro: #2e3a49;
+      --fundo: #f2efe8;
+      --superficie: #faf8f2;
+      --texto: #2b2f36;
+      --texto-suave: #5d6470;
+      --linha: #c9c2b2;
+      --claro-sobre-escuro: #d8dde4;
+      --fonte-titulo: 'Fraunces', Georgia, serif;
+      --fonte-texto: 'IBM Plex Sans', system-ui, sans-serif;
+      --raio: 28px;
+      --sombra: 0 10px 24px rgba(180, 85, 45, 0.28);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--fonte-texto);
+      font-size: 16px;
+      line-height: 1.6;
+      background: var(--fundo);
+      color: var(--texto);
+      overflow-x: clip;
+    }
+
+    h1, h2 {
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--aço-escuro);
+    }
+
+    h1 { font-size: clamp(1.9rem, 7vw, 3rem); }
+    h2 { font-size: clamp(1.4rem, 4.5vw, 1.9rem); }
+
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--ferrugem);
+      outline-offset: 3px;
+    }
+
+    /* topo em cápsula */
+    .topo {
+      position: fixed;
+      top: calc(8px + env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 4px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(250, 248, 242, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--linha);
+      border-radius: 999px;
+      z-index: 100;
+      animation: entrar 0.7s ease both;
+    }
+
+    .logo {
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--aço-escuro);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .topo .selo {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ferrugem);
+      background: rgba(180, 85, 45, 0.12);
+      border-radius: 999px;
+      padding: 6px 14px;
+      white-space: nowrap;
+    }
+
+    /* manchas de fundo */
+    .mancha {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .mancha-ferrugem { width: 320px; height: 320px; background: #e0a37e; opacity: 0.4; top: -70px; right: -110px; }
+    .mancha-aco { width: 280px; height: 280px; background: #93a7bd; opacity: 0.35; bottom: -60px; left: -100px; }
+
+    .painel {
+      position: relative;
+      overflow: hidden;
+      padding: 116px 16px 56px;
+    }
+
+    .painel-conteudo {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .painel-conteudo > p.apoio {
+      color: var(--texto-suave);
+      max-width: 34em;
+      margin: 12px 0 28px;
+      animation: entrar 0.8s 0.15s ease both;
+    }
+
+    .painel h1 { animation: entrar 0.8s ease both; }
+
+    /* contadores */
+    .contadores {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+      animation: entrar 0.8s 0.2s ease both;
+    }
+
+    .contador {
+      background: var(--superficie);
+      border-radius: var(--raio);
+      padding: 18px 16px;
+      border: 1px solid var(--linha);
+    }
+
+    .contador .numero {
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      font-size: 1.9rem;
+      line-height: 1.1;
+      color: var(--aço-escuro);
+    }
+
+    .contador .rotulo {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--texto-suave);
+      margin-top: 4px;
+    }
+
+    .contador-destaque { background: var(--aço-escuro); border-color: var(--aço-escuro); }
+    .contador-destaque .numero { color: var(--superficie); }
+    .contador-destaque .rotulo { color: var(--claro-sobre-escuro); }
+
+    /* controles */
+    .controles {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+      animation: entrar 0.8s 0.25s ease both;
+    }
+
+    .busca {
+      position: relative;
+    }
+
+    .busca svg {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      stroke: var(--texto-suave);
+      pointer-events: none;
+    }
+
+    .busca input {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 18px 0 48px;
+      font-family: var(--fonte-texto);
+      font-size: 16px;
+      color: var(--texto);
+      background: var(--superficie);
+      border: 1px solid var(--linha);
+      border-radius: 999px;
+    }
+
+    .busca input::placeholder { color: var(--texto-suave); }
+
+    .filtros {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .filtros button {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 20px;
+      font-family: var(--fonte-texto);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--aço);
+      background: var(--superficie);
+      border: 1px solid var(--linha);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .filtros button:hover { border-color: var(--ferrugem); color: var(--ferrugem); }
+
+    .filtros button[aria-pressed="true"] {
+      background: var(--ferrugem);
+      border-color: var(--ferrugem);
+      color: var(--superficie);
+      box-shadow: var(--sombra);
+    }
+
+    /* lista de pedidos */
+    .lista {
+      display: grid;
+      gap: 14px;
+      list-style: none;
+    }
+
+    .pedido {
+      background: var(--superficie);
+      border-radius: var(--raio);
+      padding: 20px 20px 18px;
+      border: 1px solid var(--linha);
+      animation: entrar 0.5s ease both;
+    }
+
+    .pedido-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pedido h3 {
+      font-family: var(--fonte-titulo);
+      font-weight: 500;
+      font-size: 1.2rem;
+      color: var(--aço-escuro);
+    }
+
+    .situacao {
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 5px 14px;
+      white-space: nowrap;
+    }
+
+    .situacao-pendente { background: rgba(180, 85, 45, 0.14); color: var(--ferrugem-escuro); }
+    .situacao-rota { background: rgba(69, 86, 107, 0.14); color: var(--aço-escuro); }
+    .situacao-concluida { background: rgba(72, 110, 78, 0.16); color: #3c6044; }
+
+    .pedido .divisoria {
+      border: 0;
+      border-top: 1px dashed var(--linha);
+      margin: 14px 0 12px;
+    }
+
+    .pedido-detalhes {
+      display: grid;
+      gap: 6px;
+      font-size: 15px;
+      color: var(--texto-suave);
+    }
+
+    .pedido-detalhes div {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pedido-detalhes svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--ferrugem);
+      flex: 0 0 auto;
+    }
+
+    .pedido-detalhes strong { color: var(--texto); font-weight: 600; }
+
+    .vazio {
+      background: var(--superficie);
+      border: 1px dashed var(--linha);
+      border-radius: var(--raio);
+      padding: 36px 24px;
+      text-align: center;
+      color: var(--texto-suave);
+    }
+
+    .rodape {
+      padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+      text-align: center;
+      font-size: 14px;
+      color: var(--texto-suave);
+    }
+
+    @keyframes entrar {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (min-width: 560px) {
+      .painel { padding: 128px 24px 64px; }
+      .contadores { grid-template-columns: repeat(4, 1fr); }
+      .controles { grid-template-columns: 1.2fr 1fr; align-items: center; }
+    }
+
+    @media (min-width: 760px) {
+      .lista { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <a class="logo" href="#pedidos">Terraça Caçambas</a>
+    <span class="selo">Painel de pedidos</span>
+  </header>
+
+  <main class="painel" id="pedidos">
+    <div class="mancha mancha-ferrugem"></div>
+    <div class="mancha mancha-aco"></div>
+    <div class="painel-conteudo">
+      <h1>Pedidos da semana</h1>
+      <p class="apoio">Acompanhe as entregas de caçamba: busque pelo cliente, filtre pela situação e veja os números da operação se atualizando.</p>
+
+      <section class="contadores" aria-label="Resumo dos pedidos">
+        <div class="contador contador-destaque">
+          <div class="numero" id="cont-total">0</div>
+          <div class="rotulo">Pedidos na vista</div>
+        </div>
+        <div class="contador">
+          <div class="numero" id="cont-pendente">0</div>
+          <div class="rotulo">Pendentes</div>
+        </div>
+        <div class="contador">
+          <div class="numero" id="cont-rota">0</div>
+          <div class="rotulo">Em rota</div>
+        </div>
+        <div class="contador">
+          <div class="numero" id="cont-concluida">0</div>
+          <div class="rotulo">Concluídos</div>
+        </div>
+      </section>
+
+      <section class="controles" aria-label="Busca e filtro">
+        <div class="busca">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+          </svg>
+          <label for="campo-busca" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Buscar por cliente</label>
+          <input type="search" id="campo-busca" placeholder="Buscar por cliente" autocomplete="off">
+        </div>
+        <div class="filtros" role="group" aria-label="Filtrar por situação">
+          <button type="button" data-situacao="todas" aria-pressed="true">Todas</button>
+          <button type="button" data-situacao="pendente" aria-pressed="false">Pendente</button>
+          <button type="button" data-situacao="rota" aria-pressed="false">Em rota</button>
+          <button type="button" data-situacao="concluida" aria-pressed="false">Concluído</button>
+        </div>
+      </section>
+
+      <ul class="lista" id="lista-pedidos" aria-live="polite"></ul>
+      <div class="vazio" id="sem-resultados" hidden>Nenhum pedido encontrado com esse filtro.</div>
+    </div>
+  </main>
+
+  <footer class="rodape">Terraça Caçambas: painel interno de pedidos.</footer>
+
+  <script>
+    const pedidos = [
+      { cliente: 'Construtora Alvorada', bairro: 'Centro', tam: 'Caçamba de 8 m³', data: '03/02/2026', situacao: 'pendente' },
+      { cliente: 'Marta Beltrão', bairro: 'Jardim das Flores', tam: 'Caçamba de 4 m³', data: '03/02/2026', situacao: 'rota' },
+      { cliente: 'Reforma São Jorge', bairro: 'Vila Nova', tam: 'Caçamba de 8 m³', data: '04/02/2026', situacao: 'pendente' },
+      { cliente: 'Supermercado Pão Quente', bairro: 'Comercial', tam: 'Caçamba de 4 m³', data: '04/02/2026', situacao: 'concluida' },
+      { cliente: 'Carlos Hamdan', bairro: 'Alto da Serra', tam: 'Caçamba de 6 m³', data: '05/02/2026', situacao: 'rota' },
+      { cliente: 'Pousada do Porto', bairro: 'Beira-Rio', tam: 'Caçamba de 8 m³', data: '05/02/2026', situacao: 'pendente' },
+      { cliente: 'Escola Semear', bairro: 'Bela Vista', tam: 'Caçamba de 4 m³', data: '06/02/2026', situacao: 'concluida' },
+      { cliente: 'Oficina do Léo', bairro: 'Distrito Industrial', tam: 'Caçamba de 6 m³', data: '06/02/2026', situacao: 'rota' },
+      { cliente: 'Ana Paula Ribeiro', bairro: 'Jardim Botânico', tam: 'Caçamba de 4 m³', data: '07/02/2026', situacao: 'pendente' },
+      { cliente: 'Predínio Aurora', bairro: 'Centro', tam: 'Caçamba de 8 m³', data: '07/02/2026', situacao: 'rota' },
+      { cliente: 'Bar do Zé', bairro: 'Mercês', tam: 'Caçamba de 4 m³', data: '08/02/2026', situacao: 'concluida' },
+      { cliente: 'Marcenaria Pinho', bairro: 'Vila Operária', tam: 'Caçamba de 6 m³', data: '08/02/2026', situacao: 'pendente' }
+    ];
+
+    const rotulos = {
+      pendente: 'Pendente',
+      rota: 'Em rota',
+      concluida: 'Concluído'
+    };
+
+    const campoBusca = document.getElementById('campo-busca');
+    const botoes = document.querySelectorAll('.filtros button');
+    const lista = document.getElementById('lista-pedidos');
+    const semResultados = document.getElementById('sem-resultados');
+    let situacaoAtiva = 'todas';
+
+    function normalizar(texto) {
+      return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    function filtrar() {
+      const termo = normalizar(campoBusca.value.trim());
+      return pedidos.filter(function (p) {
+        const bateSituacao = situacaoAtiva === 'todas' || p.situacao === situacaoAtiva;
+        const bateBusca = termo === '' || normalizar(p.cliente).includes(termo);
+        return bateSituacao && bateBusca;
+      });
+    }
+
+    function atualizarContadores(visiveis) {
+      const contagem = { pendente: 0, rota: 0, concluida: 0 };
+      visiveis.forEach(function (p) { contagem[p.situacao]++; });
+      document.getElementById('cont-total').textContent = visiveis.length;
+      document.getElementById('cont-pendente').textContent = contagem.pendente;
+      document.getElementById('cont-rota').textContent = contagem.rota;
+      document.getElementById('cont-concluida').textContent = contagem.concluida;
+    }
+
+    function renderizar() {
+      const visiveis = filtrar();
+      lista.innerHTML = '';
+      visiveis.forEach(function (p) {
+        const item = document.createElement('li');
+        item.className = 'pedido';
+        item.innerHTML =
+          '<div class="pedido-topo">' +
+            '<h3>' + p.cliente + '</h3>' +
+            '<span class="situacao situacao-' + p.situacao + '">' + rotulos[p.situacao] + '</span>' +
+          '</div>' +
+          '<hr class="divisoria">' +
+          '<div class="pedido-detalhes">' +
+            '<div>' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>' +
+              '<span>Bairro: <strong>' + p.bairro + '</strong></span>' +
+            '</div>' +
+            '<div>' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 16V9h11l3 3h4v4"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>' +
+              '<span>' + p.tam + '</span>' +
+            '</div>' +
+            '<div>' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="16" y1="3" x2="16" y2="7"></line></svg>' +
+              '<span>Entrega: <strong>' + p.data + '</strong></span>' +
+            '</div>' +
+          '</div>';
+        lista.appendChild(item);
+      });
+      semResultados.hidden = visiveis.length > 0;
+      atualizarContadores(visiveis);
+    }
+
+    campoBusca.addEventListener('input', renderizar);
+
+    botoes.forEach(function (botao) {
+      botao.addEventListener('click', function () {
+        situacaoAtiva = botao.dataset.situacao;
+        botoes.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b === botao));
+        });
+        renderizar();
+      });
+    });
+
+    renderizar();
+  </script>
+</body>
+</html>
