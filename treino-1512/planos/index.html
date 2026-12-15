@@ -295,8 +295,8 @@
     .valor-numero {
       font-family: var(--fonte-titulo);
       font-weight: 700;
-      font-size: 2.4rem;
-      line-height: 1;
+      font-size: clamp(1.6rem, 4.5vw, 2rem);
+      line-height: 1.1;
       color: var(--azul-escuro);
     }
 
@@ -322,6 +322,9 @@
       gap: 10px;
     }
 
+    .plano-destaque .lista { color: var(--claro-sobre-escuro); }
+    .plano-destaque .lista svg { color: var(--mel); }
+
     .lista li {
       display: flex;
       align-items: flex-start;
@@ -330,6 +333,7 @@
     }
 
     .lista svg {
+      color: var(--azul);
       flex-shrink: 0;
       width: 20px;
       height: 20px;
@@ -474,7 +478,7 @@
       <div class="abertura-conteudo">
         <div class="abertura-texto">
           <h1>Planos do Tarefinha, do jeito que sua casa funciona</h1>
-          <p class="apoio">O aplicativo que transforma as tarefas de casa em missões para as crianças. Escolha o plano pelo tamanho da família: dá para trocar ou cancelar quando quiser.</p>
+          <p class="apoio">O aplicativo que põe as tarefas de casa na forma de missões para as crianças. Escolha o plano pelo tamanho da família: dá para trocar ou cancelar quando quiser.</p>
           <a class="botao" href="#planos">Ver os planos</a>
         </div>
         <div class="abertura-arte" aria-hidden="true">
@@ -517,11 +521,11 @@
             <p class="economia" data-mensal="[CONFIRMAR]" data-anual="[CONFIRMAR]">[CONFIRMAR]</p>
             <hr class="divisoria">
             <ul class="lista">
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="#2f6b8f" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Até 2 crianças</li>
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="#2f6b8f" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tarefas diárias e semanais</li>
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="#2f6b8f" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Quadro de missões concluídas</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Até 2 crianças</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tarefas diárias e semanais</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Quadro de missões concluídas</li>
             </ul>
-            <button type="button" class="botao botao-plano">Começar grátis</button>
+            <a class="botao botao-plano" href="#comecar">Começar grátis</a>
           </article>
 
           <article class="plano plano-destaque">
@@ -536,12 +540,12 @@
             <p class="economia" data-mensal="[CONFIRMAR]" data-anual="[CONFIRMAR]">[CONFIRMAR]</p>
             <hr class="divisoria">
             <ul class="lista">
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="#2f6b8f" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Crianças ilimitadas</li>
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="#2f6b8f" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tudo do plano Começo</li>
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="#2f6b8f" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Recompensas e pontos por missão</li>
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="#2f6b8f" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Avisos para os pais quando algo atrasa</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Crianças ilimitadas</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tudo do plano Começo</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Recompensas e pontos por missão</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Avisos para os pais quando algo atrasa</li>
             </ul>
-            <button type="button" class="botao botao-plano">Começar grátis</button>
+            <a class="botao botao-plano" href="#comecar">Começar grátis</a>
           </article>
 
           <article class="plano">
@@ -555,11 +559,11 @@
             <p class="economia" data-mensal="[CONFIRMAR]" data-anual="[CONFIRMAR]">[CONFIRMAR]</p>
             <hr class="divisoria">
             <ul class="lista">
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="#2f6b8f" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tudo do plano Família</li>
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="#2f6b8f" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Adultos extras com acesso de leitura</li>
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="#2f6b8f" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Relatório da semana da casa</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tudo do plano Família</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Adultos extras com acesso de leitura</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Relatório da semana da casa</li>
             </ul>
-            <button type="button" class="botao botao-plano">Começar grátis</button>
+            <a class="botao botao-plano" href="#comecar">Começar grátis</a>
           </article>
         </div>
       </div>
@@ -575,19 +579,19 @@
             <summary>Dá para usar de graça antes de pagar?
               <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 4v14M4 11h14" stroke="#e0a33e" stroke-width="2.5" stroke-linecap="round"/></svg>
             </summary>
-            <p>Dá. O teste grátis inclui as tarefas básicas para começar sem cartão. Quando a rotina pegar ritmo, você escolhe um plano.</p>
+            <p>Dá. Dá para começar grátis e criar as primeiras missões. Quando a rotina pegar ritmo, você escolhe um plano. [CONFIRMAR] o que o grátis inclui.</p>
           </details>
           <details class="faq-item">
             <summary>Qual a diferença entre o plano mensal e o anual?
               <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 4v14M4 11h14" stroke="#e0a33e" stroke-width="2.5" stroke-linecap="round"/></svg>
             </summary>
-            <p>No mensal você paga todo mês e pode parar quando quiser. No anual paga uma vez por ano, com desconto. Os valores de cada plano estão nos cartões acima.</p>
+            <p>No mensal você paga todo mês e pode parar quando quiser. No anual paga uma vez por ano. Os valores de cada plano estão nos cartões acima.</p>
           </details>
           <details class="faq-item">
             <summary>Posso trocar de plano depois?
               <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 4v14M4 11h14" stroke="#e0a33e" stroke-width="2.5" stroke-linecap="round"/></svg>
             </summary>
-            <p>Sim. Dá para subir ou descer de plano a qualquer momento, direto nas configurações da conta.</p>
+            <p>Sim. Dá para subir ou descer de plano a qualquer momento, [CONFIRMAR] como funciona a cobrança na troca.</p>
           </details>
           <details class="faq-item">
             <summary>Quantas crianças entram no mesmo plano?
@@ -599,7 +603,7 @@
             <summary>Como funciona o cancelamento?
               <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 4v14M4 11h14" stroke="#e0a33e" stroke-width="2.5" stroke-linecap="round"/></svg>
             </summary>
-            <p>Você cancela em dois toques nas configurações e para de pagar no fim do período já assinado. As tarefas ficam salvas para quando voltar.</p>
+            <p>Você cancela nas configurações do aplicativo. [CONFIRMAR] regras de cobrança do período já pago.</p>
           </details>
         </div>
       </div>
