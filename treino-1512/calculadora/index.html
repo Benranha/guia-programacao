@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Entulho - Guia de Programação</title>
+  <meta name="description" content="Estime o volume de entulho e o tamanho da caçamba necessária para reformas e demolições.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --verde: #2f6b45;
+      --verde-escuro: #1f4a30;
+      --argila: #c2683d;
+      --fundo: #f4f1e8;
+      --superficie: #fbf9f3;
+      --texto: #26301f;
+      --texto-suave: #5b6552;
+      --linha: #b9c0a8;
+      --claro-sobre-escuro: #dfe6d2;
+      --fonte-titulo: 'Fraunces', Georgia, serif;
+      --fonte-texto: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --espaco-grande: 72px;
+      --raio: 32px;
+      --sombra: 0 10px 24px rgba(47, 107, 69, 0.28);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+
+    body {
+      font-family: var(--fonte-texto);
+      font-size: 17px;
+      line-height: 1.65;
+      background: var(--fundo);
+      color: var(--texto);
+      overflow-x: clip;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--verde-escuro);
+    }
+
+    h1 { font-size: clamp(2.4rem, 8vw, 4.4rem); margin-bottom: 20px; }
+    h2 { font-size: clamp(1.8rem, 5vw, 2.7rem); margin-bottom: 12px; }
+    h3 { font-size: clamp(1.25rem, 3vw, 1.5rem); font-weight: 500; font-style: italic; margin-bottom: 8px; }
+
+    a:focus-visible {
+      outline: 3px solid var(--argila);
+      outline-offset: 3px;
+    }
+
+    /* topo em cápsula */
+    .topo {
+      position: fixed;
+      top: calc(8px + env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 4px 8px 4px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      background: rgba(251, 249, 243, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--linha);
+      border-radius: 999px;
+      z-index: 100;
+      animation: entrar 0.7s ease both;
+    }
+
+    .logo {
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--verde-escuro);
+      text-decoration: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav { display: flex; }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 8px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--verde);
+      text-decoration: none;
+      border-radius: 999px;
+      transition: color 0.2s, background-color 0.2s;
+    }
+
+    .nav a:hover { color: var(--argila); background: rgba(194, 104, 61, 0.1); }
+
+    /* fundo com manchas */
+    .mancha {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .mancha-verde { width: 340px; height: 340px; background: #9cc08a; opacity: 0.45; top: -60px; right: -120px; }
+    .mancha-argila { width: 280px; height: 280px; background: #e3a77f; opacity: 0.35; bottom: -40px; left: -100px; }
+
+    /* abertura */
+    .abertura {
+      position: relative;
+      overflow: hidden;
+      padding: 128px 20px var(--espaco-grande);
+    }
+
+    .abertura-conteudo {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .abertura-texto { animation: entrar 0.8s 0.15s ease both; }
+
+    .escondido { display: none; }
+
+    .abertura p.apoio {
+      max-width: 34em;
+      color: var(--texto-suave);
+      margin-bottom: 28px;
+    }
+
+    .botao {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0 32px;
+      background: var(--verde);
+      color: var(--superficie);
+      font-weight: 600;
+      font-size: 17px;
+      text-decoration: none;
+      border-radius: 999px;
+      box-shadow: var(--sombra);
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .botao:hover { background: var(--verde-escuro); }
+    .botao:focus-visible { outline: 3px solid var(--argila); outline-offset: 4px; }
+    .botao:active { transform: translateY(-1px); }
+
+    /* calculadora */
+    .calculadora {
+      position: relative;
+      overflow: hidden;
+      padding: var(--espaco-grande) 20px;
+    }
+
+    .calculadora-conteudo {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 40px;
+    }
+
+    .calculadora h2::after {
+      content: '';
+      display: block;
+      width: 56px;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--argila);
+      margin-top: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      color: var(--verde-escuro);
+    }
+
+    .form-group input, .form-group select {
+      padding: 14px 16px;
+      border: 1px solid var(--linha);
+      border-radius: var(--raio);
+      font-family: var(--fonte-texto);
+      font-size: 17px;
+      color: var(--texto);
+      background: var(--superficie);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      min-height: 44px;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      outline: 3px solid var(--argila);
+      outline-offset: 3px;
+      border-color: var(--argila);
+      box-shadow: 0 0 0 3px rgba(194, 104, 61, 0.2);
+    }
+
+    .form-group input[aria-invalid="true"] {
+      border-color: var(--argila);
+    }
+
+    .servicos {
+      display: grid;
+      gap: 16px;
+    }
+
+    .servico {
+      background: var(--superficie);
+      border-radius: var(--raio);
+      padding: 20px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+      text-align: left;
+      font-family: var(--fonte-texto);
+      font-size: 17px;
+      color: var(--texto);
+      min-height: 44px;
+    }
+
+    .servico:hover { border-color: var(--linha); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+    .servico:focus { outline: 2px solid var(--argila); outline-offset: 2px; }
+    .servico:active { transform: translateY(-1px); }
+    .servico.selected { border-color: var(--argila); background: rgba(194, 104, 61, 0.08); }
+
+    .servico h3 {
+      margin-bottom: 8px;
+      color: var(--verde-escuro);
+    }
+
+    .servico p {
+      color: var(--texto-suave);
+      font-size: 15px;
+    }
+
+    .resultado {
+      background: var(--superficie);
+      border-radius: var(--raio);
+      padding: 28px;
+      border: 1px dashed var(--linha);
+      margin-top: 24px;
+    }
+
+    .resultado h3 {
+      margin-bottom: 12px;
+      color: var(--verde-escuro);
+    }
+
+    .resultado p {
+      color: var(--texto-suave);
+      margin-bottom: 16px;
+    }
+
+    .resultado .valor {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--argila);
+    }
+
+    .erro {
+      color: var(--argila);
+      font-weight: 600;
+      margin-top: 8px;
+      font-size: 15px;
+    }
+
+    /* rodapé */
+    .rodape {
+      padding: 32px 20px calc(32px + env(safe-area-inset-bottom));
+      text-align: center;
+      font-size: 15px;
+      color: var(--texto-suave);
+    }
+
+    @keyframes entrar {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (min-width: 560px) {
+      .topo { padding-left: 24px; }
+      .nav a { padding: 0 16px; font-size: 16px; }
+      .logo { font-size: 1.25rem; }
+    }
+
+    @media (min-width: 720px) {
+      .servicos { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 900px) {
+      .abertura { padding-top: 160px; }
+      .calculadora-conteudo { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <a class="logo" href="#inicio">Guia de Programação</a>
+    <nav class="nav" aria-label="Seções da página">
+      <a href="#inicio">Início</a>
+      <a href="#calculadora">Calculadora</a>
+    </nav>
+  </header>
+
+  <main id="inicio">
+    <section class="abertura">
+      <div class="mancha mancha-verde"></div>
+      <div class="mancha mancha-argila"></div>
+      <div class="abertura-conteudo">
+        <div class="abertura-texto">
+          <h1>Calculadora de Entulho para Obra</h1>
+          <p class="apoio">Estime o volume de entulho e o tamanho da caçamba ideal para reformas de banheiro, cozinha, demolição de parede ou limpeza de terreno.</p>
+          <a class="botao" href="#calculadora">Calcular</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="calculadora" id="calculadora">
+      <div class="calculadora-conteudo">
+        <div>
+          <h2>Escolha o serviço e a área</h2>
+          <div class="servicos" role="group" aria-label="Tipo de serviço">
+            <button type="button" class="servico" data-servico="banheiro" aria-pressed="false">
+              <h3>Reforma de banheiro</h3>
+              <p>Remoção de azulejos, pias, vasos e tubulações.</p>
+            </button>
+            <button type="button" class="servico" data-servico="cozinha" aria-pressed="false">
+              <h3>Reforma de cozinha</h3>
+              <p>Remoção de armários, pias, revestimentos e eletrodomésticos.</p>
+            </button>
+            <button type="button" class="servico" data-servico="demolicao" aria-pressed="false">
+              <h3>Demolição de parede</h3>
+              <p>Remoção de alvenaria, tijolos, reboco e estruturas.</p>
+            </button>
+            <button type="button" class="servico" data-servico="terreno" aria-pressed="false">
+              <h3>Limpeza de terreno</h3>
+              <p>Remoção de mato, raízes, entulho de construção e resíduos.</p>
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label for="area">Área da obra (m²)</label>
+            <input type="number" id="area" min="1" max="500" placeholder="Ex: 15" aria-label="Área da obra em metros quadrados">
+            <div class="erro" id="erro-area" role="alert"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="resultado escondido" id="resultado">
+            <h3>Resultado</h3>
+            <p>Volume estimado de entulho:</p>
+            <p class="valor" id="volume"></p>
+            <p>Tamanho da caçamba recomendada:</p>
+            <p class="valor" id="cacamba"></p>
+            <p id="explicacao"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Guia de Programação · Calculadora de Entulho</p>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const servicos = document.querySelectorAll('.servico');
+      const areaInput = document.getElementById('area');
+      const erroArea = document.getElementById('erro-area');
+      const resultado = document.getElementById('resultado');
+      const volumeEl = document.getElementById('volume');
+      const cacambaEl = document.getElementById('cacamba');
+      const explicacaoEl = document.getElementById('explicacao');
+
+      let servicoSelecionado = null;
+
+      // Seleção de serviço
+      servicos.forEach(botao => {
+        botao.addEventListener('click', () => {
+          servicos.forEach(s => {
+            s.classList.remove('selected');
+            s.setAttribute('aria-pressed', 'false');
+          });
+          botao.classList.add('selected');
+          botao.setAttribute('aria-pressed', 'true');
+          servicoSelecionado = botao.dataset.servico;
+          calcular();
+        });
+        botao.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            botao.click();
+          }
+        });
+      });
+
+      // Validação e cálculo ao alterar área
+      areaInput.addEventListener('input', () => {
+        const valor = parseFloat(areaInput.value);
+        if (areaInput.value === '' || isNaN(valor) || valor < 1 || valor > 500) {
+          erroArea.textContent = areaInput.value === '' ? 'Informe a área da obra' : 'Área deve estar entre 1 e 500 m²';
+          areaInput.setAttribute('aria-invalid', 'true');
+          resultado.classList.add('escondido');
+        } else {
+          erroArea.textContent = '';
+          areaInput.setAttribute('aria-invalid', 'false');
+          calcular();
+        }
+      });
+
+      // Cálculo do volume e caçamba
+      function calcular() {
+        const area = parseFloat(areaInput.value);
+        if (!servicoSelecionado || isNaN(area) || area < 1 || area > 500) {
+          resultado.classList.add('escondido');
+          return;
+        }
+
+        const fatores = {
+          banheiro: { porMetro: 0.3, descricao: 'reforma de banheiro' },
+          cozinha: { porMetro: 0.4, descricao: 'reforma de cozinha' },
+          demolicao: { porMetro: 0.8, descricao: 'demolição de parede' },
+          terreno: { porMetro: 0.2, descricao: 'limpeza de terreno' }
+        };
+        const servico = fatores[servicoSelecionado];
+        if (!servico) return;
+
+        const volume = area * servico.porMetro;
+        const cacamba = volume <= 3 ? 3 : volume <= 5 ? 5 : 7;
+        const explicacao = `Para ${servico.descricao}, estima-se ${servico.porMetro.toString().replace('.', ',')} m³ por m² de área. Com ${area} m², o volume total é ${volume.toFixed(1).replace('.', ',')} m³. A caçamba de ${cacamba} m³ é a menor que comporta esse volume.`;
+
+        volumeEl.textContent = `${volume.toFixed(1).replace('.', ',')} m³`;
+        cacambaEl.textContent = `${cacamba} m³`;
+        explicacaoEl.textContent = explicacao;
+        resultado.classList.remove('escondido');
+      }
+    });
+  </script>
+</body>
+</html>
