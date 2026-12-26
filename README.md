@@ -79,3 +79,7 @@ A função fica em `supabase/functions/ask-ai/index.ts`. Ela aplica um system pr
 - `npm run build` — build de produção.
 - `npm run lint` — checagem com ESLint.
 - `npm run preview` — preview do build.
+
+## Teste do roteador
+
+Este trecho foi escrito pelo C.O.D.I. em 26/12/2026 para testar os cérebros novos.
